@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultorio 2.0 · Lic. Roberta Dagnino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F8F6EF;
+    --paper-raised:#FFFFFF;
+    --ink:#3E4438;
+    --ink-soft:#87907D;
+    --line:#E7E1D2;
+    --pine:#7FA391;
+    --pine-deep:#4F7161;
+    --sage:#B7D3AE;
+    --sage-soft:#EAF3E5;
+    --clay:#E68A69;
+    --clay-soft:#FCE7DC;
+    --gold:#E8B65F;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  h1,h2,h3,.serif{font-family:'Fraunces', serif;}
+  ::selection{background:var(--sage-soft);}
+
+  /* ---------- layout shell ---------- */
+  .shell{display:flex; min-height:100vh;}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    width:230px;
+    flex-shrink:0;
+    background:var(--pine-deep);
+    color:#EFEEE4;
+    padding:28px 0 20px;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    padding:0 22px 22px;
+    border-bottom:1px solid rgba(239,238,228,0.14);
+    margin-bottom:14px;
+  }
+  .brand-name{font-family:'Fraunces', serif; font-size:19px; font-weight:500; line-height:1.25;}
+  .brand-role{font-size:11.5px; color:#EAF3E5; margin-top:5px; letter-spacing:.02em; opacity:.85;}
+  nav.navlist{flex:1; overflow-y:auto; padding:6px 10px;}
+  .nav-item{
+    display:flex; align-items:center; gap:11px;
+    padding:9px 12px;
+    border-radius:var(--radius);
+    color:#F2F7EE;
+    font-size:13.6px;
+    cursor:pointer;
+    margin-bottom:2px;
+    border-left:2px solid transparent;
+    transition:background .15s ease, color .15s ease;
+    opacity:.92;
+  }
+  .nav-item .ic{width:16px; text-align:center; font-size:13.5px; opacity:.9;}
+  .nav-item:hover{background:rgba(255,255,255,0.16); color:#fff; opacity:1;}
+  .nav-item.active{
+    background:rgba(255,255,255,0.22);
+    color:#fff;
+    border-left:2px solid var(--gold);
+    opacity:1;
+  }
+  .sidebar-foot{
+    padding:16px 22px 2px;
+    border-top:1px solid rgba(255,255,255,0.2);
+    font-size:11px;
+    color:#EAF3E5;
+    opacity:.75;
+    margin-top:10px;
+  }
+
+  /* ---------- main ---------- */
+  main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 34px;
+    border-bottom:1px solid var(--line);
+    background:var(--paper-raised);
+  }
+  .topbar .crumb{font-size:12.5px; color:var(--ink-soft); letter-spacing:.02em;}
+  .search-box{
+    display:flex; align-items:center; gap:8px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    padding:7px 13px;
+    border-radius:20px;
+    font-size:13px;
+    color:var(--ink-soft);
+    width:230px;
+  }
+  .search-box input{border:none; background:transparent; outline:none; font-family:inherit; font-size:13px; width:100%; color:var(--ink);}
+
+  .view{display:none; padding:38px 44px 60px; max-width:1080px;}
+  .view.active{display:block;}
+
+  /* ---------- Inicio ---------- */
+  .hero{margin-bottom:34px;}
+  .hero .eyebrow{font-size:12.5px; color:var(--clay); font-weight:600;}
+  .hero h1{font-size:34px; margin:6px 0 10px; font-weight:500; color:var(--pine-deep);}
+  .hero p{font-size:15px; color:var(--ink-soft); max-width:480px;}
+
+  .patient-filter{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    padding:16px 18px;
+    margin-bottom:24px;
+  }
+  .patient-filter label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:7px;
+  }
+  .patient-filter .filter-row{display:flex; gap:10px; align-items:center;}
+  .patient-filter select{
+    flex:1;
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:var(--radius);
+    outline:none;
+  }
+  .patient-filter select:focus{border-color:var(--pine);}
+  .patient-filter .selected-note{font-size:12.5px; color:var(--ink-soft); margin-top:9px;}
+
+  .month-calendar{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    padding:18px;
+  }
+  .month-calendar .calendar-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:14px;
+  }
+  .month-calendar h2{
+    font-size:20px;
+    font-weight:500;
+    color:var(--pine-deep);
+    margin:0;
+  }
+  .month-calendar .calendar-note{font-size:12.5px; color:var(--ink-soft);}
+  .calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:10px;
+  }
+  .calendar-day{
+    min-height:68px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    border-radius:var(--radius);
+    padding:10px;
+    text-align:left;
+    color:var(--ink);
+  }
+  .calendar-day .day-number{
+    display:block;
+    font-family:'Fraunces', serif;
+    font-size:18px;
+    color:var(--pine-deep);
+    margin-bottom:4px;
+  }
+  .calendar-day .day-status{display:block; font-size:11.5px; color:var(--ink-soft);}
+  .calendar-day:hover{border-color:var(--pine); background:#fff;}
+
+  .module-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+  .module-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    padding:20px 20px 18px;
+    cursor:pointer;
+    transition:border-color .15s ease, transform .15s ease;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .module-card:hover{border-color:var(--pine); transform:translateY(-2px);}
+  .module-card .num{
+    font-family:'Fraunces', serif;
+    font-size:13px;
+    color:var(--sage);
+    font-weight:600;
+  }
+  .module-card h3{font-size:16.5px; margin:0; font-weight:500; color:var(--pine-deep);}
+  .module-card p{font-size:12.8px; color:var(--ink-soft); margin:0;}
+
+  .quote-strip{
+    margin-top:34px;
+    border-top:1px solid var(--line);
+    padding-top:20px;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--pine);
+  }
+
+  /* ---------- generic section header ---------- */
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:26px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .section-head h2{font-size:23px; font-weight:500; color:var(--pine-deep); margin:0;}
+  .section-head .back{font-size:12.5px; color:var(--ink-soft); cursor:pointer; text-decoration:underline; text-underline-offset:3px;}
+  .section-head .back:hover{color:var(--clay);}
+
+  .block{margin-bottom:30px;}
+  .block-title{
+    font-size:11.5px; font-weight:600; letter-spacing:.04em; color:var(--clay);
+    text-transform:uppercase; margin-bottom:14px;
+  }
+
+  .field-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 18px;}
+  .field-grid.two{grid-template-columns:repeat(2,1fr);}
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field.span2{grid-column:span 2;}
+  .field.span3{grid-column:span 3;}
+  .field label{font-size:12px; color:var(--ink-soft);}
+  .field input, .field select, .field textarea{
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    color:var(--ink);
+    border-radius:var(--radius);
+    outline:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--pine);}
+  .field textarea{resize:vertical; min-height:56px; font-family:inherit;}
+  .field .readout{
+    font-family:inherit; font-size:14px; padding:9px 11px;
+    background:var(--sage-soft); border:1px solid var(--sage);
+    color:var(--pine-deep); border-radius:var(--radius); font-weight:600;
+  }
+  .helper-note{
+    font-size:12.5px; color:var(--ink-soft); background:var(--paper-raised);
+    border-left:3px solid var(--sage); padding:11px 15px; margin-top:6px;
+  }
+  .drop-zone{
+    background:var(--paper-raised);
+    border:1px dashed var(--pine);
+    padding:28px;
+    text-align:center;
+    margin-bottom:18px;
+  }
+  .drop-zone.dragging{background:var(--sage-soft); border-color:var(--pine-deep);}
+  .drop-zone h3{font-size:18px; font-weight:500; color:var(--pine-deep); margin:0 0 7px;}
+  .drop-zone p{font-size:13px; color:var(--ink-soft); margin:0 0 14px;}
+  .drop-zone input{display:none;}
+  .file-action{
+    color:var(--pine-deep);
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+    margin-right:12px;
+  }
+
+  /* ---------- tables ---------- */
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); background:var(--paper-raised);}
+  table.data{border-collapse:collapse; width:100%; min-width:920px;}
+  table.data th{
+    background:var(--pine-deep); color:#EFEEE4;
+    font-size:11.5px; font-weight:600; text-align:left; padding:10px 10px;
+    letter-spacing:.01em; white-space:nowrap;
+  }
+  table.data td{
+    padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:middle;
+  }
+  table.data tr:last-child td{border-bottom:none;}
+  table.data input{
+    width:100%; border:1px solid transparent; background:transparent;
+    padding:6px 7px; font-family:inherit; font-size:13px; color:var(--ink); border-radius:var(--radius);
+  }
+  table.data input:focus{border-color:var(--pine); background:#fff; outline:none;}
+  table.data td.computed{color:var(--pine); font-weight:600; background:var(--sage-soft);}
+  table.data td.computed input{color:var(--pine); font-weight:600; background:transparent;}
+
+  .row-actions{margin-top:14px; display:flex; gap:10px;}
+  button{
+    font-family:inherit; font-size:13px; cursor:pointer;
+    border:1px solid var(--pine); background:var(--pine-deep); color:#fff;
+    padding:9px 18px; border-radius:var(--radius);
+  }
+  button:hover{background:var(--pine);}
+  button.ghost{background:transparent; color:var(--pine-deep); border:1px solid var(--line);}
+  button.ghost:hover{border-color:var(--pine);}
+  button.clay{background:var(--clay); border-color:var(--clay);}
+  button.clay:hover{background:#8C4433;}
+
+  /* ---------- carnet ---------- */
+  .carnet-patient{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--paper-raised); border:1px solid var(--line);
+    padding:16px 20px; margin-bottom:20px;
+  }
+  .carnet-patient .name{font-family:'Fraunces', serif; font-size:19px; color:var(--pine-deep);}
+  .carnet-patient .sub{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .whats-summary{
+    margin-top:22px; background:var(--pine-deep); color:#EFEEE4;
+    padding:18px 20px; font-size:13.5px; white-space:pre-wrap; font-family:'Work Sans',monospace;
+    border-radius:var(--radius);
+  }
+
+  /* ---------- placeholder module page ---------- */
+  .placeholder{
+    background:var(--paper-raised); border:1px solid var(--line);
+    padding:44px 40px; text-align:left; max-width:640px;
+  }
+  .placeholder .tag{font-size:11.5px; letter-spacing:.04em; color:var(--sage); font-weight:600; text-transform:uppercase;}
+  .placeholder h2{font-size:24px; margin:8px 0 14px; color:var(--pine-deep); font-weight:500;}
+  .placeholder p{color:var(--ink-soft); font-size:14.5px; max-width:440px;}
+
+  /* ---------- footer bar within data-io ---------- */
+  .io-bar{
+    display:flex; gap:10px; align-items:center;
+    padding:10px 0 0;
+    margin-top:6px;
+    font-size:12px; color:var(--ink-soft);
+  }
+
+  @media(max-width:880px){
+    .sidebar{width:76px;}
+    .brand-role, .nav-item span.label{display:none;}
+    .brand{padding:0 10px 16px;}
+    .brand-name{font-size:0;}
+    .brand-name::first-letter{font-size:19px;}
+    .field-grid{grid-template-columns:repeat(2,1fr);}
+    .field.span3{grid-column:span 2;}
+    .module-grid{grid-template-columns:repeat(2,1fr);}
+    .view{padding:26px 18px 50px;}
+    .topbar{padding:14px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-name">Consultorio<br>Lic. Roberta Dagnino</div>
+      <div class="brand-role">Consultorio 2.0</div>
+    </div>
+    <nav class="navlist" id="navlist">
+      <div class="nav-item active" data-view="inicio"><span class="ic">⌂</span><span class="label">Inicio</span></div>
+      <div class="nav-item" data-view="calendario"><span class="ic">☷</span><span class="label">Calendario mensual</span></div>
+      <div class="nav-item" data-view="ficha"><span class="ic">①</span><span class="label">Ficha paciente</span></div>
+      <div class="nav-item" data-view="evolucion"><span class="ic">②</span><span class="label">Evolución</span></div>
+      <div class="nav-item" data-view="carnet"><span class="ic">③</span><span class="label">Carnet</span></div>
+      <div class="nav-item" data-view="intercambios"><span class="ic">④</span><span class="label">Intercambios + plan</span></div>
+      <div class="nav-item" data-view="estudios"><span class="ic">⑥</span><span class="label">Estudios</span></div>
+      <div class="nav-item" data-view="antropometria"><span class="ic">⑦</span><span class="label">Antropometría</span></div>
+      <div class="nav-item" data-view="planes"><span class="ic">⑤</span><span class="label">Planes base</span></div>
+      <div class="nav-item" data-view="menus"><span class="ic">⑧</span><span class="label">Menús</span></div>
+      <div class="nav-item" data-view="recetas"><span class="ic">⑨</span><span class="label">Recetas</span></div>
+      <div class="nav-item" data-view="biblioteca"><span class="ic">♧</span><span class="label">Biblioteca</span></div>
+    </nav>
+    <div class="sidebar-foot">NutriFree · Nutrición real, vida real</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="topbar">
+      <div class="crumb" id="crumb">Inicio</div>
+      <div class="search-box">⌕ <input type="text" placeholder="Buscar paciente..." id="patientSearch"></div>
+    </div>
+
+    <!-- ===================== INICIO ===================== -->
+    <section class="view active" id="view-inicio">
+      <div class="hero">
+        <div class="eyebrow">Consultorio 2.0</div>
+        <h1>Tu espacio de trabajo clínico, simple y ordenado.</h1>
+        <p>Un lugar único para la ficha del paciente, su evolución y todo el material que usás en cada consulta.</p>
+      </div>
+
+      <div class="patient-filter">
+        <label for="patientFilter">Filtrar por paciente</label>
+        <div class="filter-row">
+          <select id="patientFilter">
+            <option value="">Sin paciente seleccionado</option>
+          </select>
+          <button type="button" class="ghost" id="newPatient">Nuevo paciente</button>
+        </div>
+        <div class="selected-note" id="selectedPatientNote">Guardá una ficha para poder seleccionarla y trabajar todos los módulos con ese paciente.</div>
+      </div>
+
+      <div class="module-grid">
+        <div class="module-card" data-view="ficha">
+          <div class="num">①</div>
+          <h3>Ficha paciente</h3>
+          <p>Historia clínica y datos del paciente.</p>
+        </div>
+        <div class="module-card" data-view="evolucion">
+          <div class="num">②</div>
+          <h3>Evolución</h3>
+          <p>Controles y seguimiento a lo largo del tiempo.</p>
+        </div>
+        <div class="module-card" data-view="carnet">
+          <div class="num">③</div>
+          <h3>Carnet</h3>
+          <p>Resumen para enviar por WhatsApp.</p>
+        </div>
+        <div class="module-card" data-view="intercambios">
+          <div class="num">④</div>
+          <h3>Intercambios + plan</h3>
+          <p>Plan personalizado a partir de intercambios.</p>
+        </div>
+        <div class="module-card" data-view="planes">
+          <div class="num">⑤</div>
+          <h3>Planes base</h3>
+          <p>Planes predeterminados: 1200 / 1400 / 1600…</p>
+        </div>
+        <div class="module-card" data-view="estudios">
+          <div class="num">⑥</div>
+          <h3>Estudios</h3>
+          <p>Laboratorio, imágenes y observaciones.</p>
+        </div>
+        <div class="module-card" data-view="antropometria">
+          <div class="num">⑦</div>
+          <h3>Antropometría</h3>
+          <p>Composición corporal y mediciones avanzadas.</p>
+        </div>
+        <div class="module-card" data-view="biblioteca">
+          <div class="num">⑧</div>
+          <h3>Biblioteca</h3>
+          <p>Material clínico y recursos reutilizables.</p>
+        </div>
+        <div class="module-card" data-view="menus">
+          <div class="num">⑨</div>
+          <h3>Menús + recetas</h3>
+          <p>Archivo de menús y recetas.</p>
+        </div>
+      </div>
+
+      <div class="quote-strip">"Acompañar, educar y empoderar para transformar hábitos en salud." ♥</div>
+    </section>
+
+    <!-- ===================== CALENDARIO MENSUAL ===================== -->
+    <section class="view" id="view-calendario">
+      <div class="section-head">
+        <h2>Calendario mensual</h2>
+        <span class="back" data-view="inicio">← Inicio</span>
+      </div>
+
+      <div class="month-calendar">
+        <div class="calendar-head">
+          <h2>30 días del mes</h2>
+          <span class="calendar-note">Listo para editar en la próxima etapa</span>
+        </div>
+        <div class="calendar-grid" id="monthlyCalendar"></div>
+      </div>
+    </section>
+
+    <!-- ===================== FICHA PACIENTE ===================== -->
+    <section class="view" id="view-ficha">
+      <div class="section-head">
+        <h2>Ficha única del paciente</h2>
+        <div class="row-actions" style="margin-top:0; align-items:center;">
+          <button type="button" id="saveFicha">Guardar</button>
+          <span class="back" data-view="inicio">← Inicio</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">1 · Datos del paciente</div>
+        <div class="field-grid">
+          <div class="field span2"><label>Nombre y apellido</label><input type="text" id="f_nombre"></div>
+          <div class="field"><label>Fecha nacimiento</label><input type="date" id="f_fnac"></div>
+          <div class="field"><label>Edad</label><div class="readout" id="f_edad">—</div></div>
+          <div class="field"><label>Teléfono</label><input type="text" id="f_telefono"></div>
+          <div class="field"><label>Sexo</label>
+            <select id="f_sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option><option>Otro</option></select>
+          </div>
+          <div class="field"><label>Talla habitual (m)</label><input type="number" step="0.01" id="f_talla_hab"></div>
+          <div class="field"><label>Peso habitual (kg)</label><input type="number" step="0.1" id="f_peso_hab"></div>
+          <div class="field span3"><label>Motivo de consulta</label><textarea id="f_motivo"></textarea></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">2 · Información clínica</div>
+        <div class="field-grid two">
+          <div class="field span2"><label>Antecedentes / diagnósticos</label><textarea id="f_antecedentes"></textarea></div>
+          <div class="field span2"><label>Medicación y suplementos</label><textarea id="f_medicacion"></textarea></div>
+          <div class="field span2"><label>Laboratorios / estudios relevantes</label><textarea id="f_labs"></textarea></div>
+          <div class="field span2"><label>Síntomas / observaciones clínicas</label><textarea id="f_sintomas"></textarea></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">3 · Evaluación actual</div>
+        <div class="field-grid">
+          <div class="field"><label>Fecha</label><input type="date" id="f_fecha_eval"></div>
+          <div class="field"><label>Peso actual (kg)</label><input type="number" step="0.1" id="f_peso_act"></div>
+          <div class="field"><label>Talla actual (m)</label><input type="number" step="0.01" id="f_talla_act"></div>
+          <div class="field"><label>IMC</label><div class="readout" id="f_imc">—</div></div>
+          <div class="field span2"><label>Actividad física</label><input type="text" id="f_actividad"></div>
+          <div class="field span2"><label>Objetivo</label><input type="text" id="f_objetivo"></div>
+          <div class="field"><label>% grasa</label><input type="number" step="0.1" id="f_grasa"></div>
+          <div class="field"><label>% músculo</label><input type="number" step="0.1" id="f_musculo"></div>
+          <div class="field"><label>Grasa visceral</label><input type="number" step="0.1" id="f_visceral"></div>
+          <div class="field"><label>Cintura (cm)</label><input type="number" step="0.1" id="f_cintura"></div>
+          <div class="field"><label>Dato opcional</label><input type="text" id="f_opcional"></div>
+        </div>
+        <div class="helper-note">La talla habitual queda como dato base. Si el paciente está creciendo, podés actualizar la talla en cada control y el IMC se recalcula con el peso y la talla de esa fecha.</div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">4 · Próximos módulos</div>
+        <div class="field-grid" style="grid-template-columns:repeat(5,1fr); gap:12px;">
+          <div class="module-card" style="padding:14px;"><h3 style="font-size:13.5px;">Evolución</h3><p>Una fila por control</p></div>
+          <div class="module-card" style="padding:14px;"><h3 style="font-size:13.5px;">Intercambios / plan</h3><p>Cálculo + distribución</p></div>
+          <div class="module-card" style="padding:14px;"><h3 style="font-size:13.5px;">Antropometría</h3><p>Opcional</p></div>
+          <div class="module-card" style="padding:14px;"><h3 style="font-size:13.5px;">Estudios</h3><p>Laboratorios / archivos</p></div>
+          <div class="module-card" style="padding:14px;"><h3 style="font-size:13.5px;">Carnet PDF</h3><p>WhatsApp / impresión</p></div>
+        </div>
+      </div>
+
+      <div class="io-bar">Los datos de esta ficha alimentan Evolución y Carnet automáticamente.</div>
+    </section>
+
+    <!-- ===================== EVOLUCIÓN ===================== -->
+    <section class="view" id="view-evolucion">
+      <div class="section-head">
+        <h2>Evolución del paciente</h2>
+        <span class="back" data-view="inicio">← Inicio</span>
+      </div>
+
+      <div class="field-grid two" style="margin-bottom:20px;">
+        <div class="field"><label>Paciente</label><div class="readout" id="e_paciente">—</div></div>
+        <div class="field"><label>Talla base</label><div class="readout" id="e_tallabase">—</div></div>
+      </div>
+      <div class="helper-note" style="margin-bottom:18px;">La talla se arrastra del control anterior; si el paciente creció, simplemente la reemplazás en esa fila.</div>
+
+      <div class="table-wrap">
+        <table class="data" id="evolTable">
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Peso kg</th><th>Talla m</th><th>IMC</th><th>Cambio kg</th>
+              <th>% grasa</th><th>% músculo</th><th>Grasa visceral</th><th>Req. basal kcal</th>
+              <th>Adherencia 1-10</th><th>Hambre</th><th>Actividad física</th>
+              <th>Cambios medic./supl.</th><th>Observaciones</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="evolBody"></tbody>
+        </table>
+      </div>
+      <div class="row-actions">
+        <button id="addEvolRow">+ Agregar control</button>
+        <button class="ghost" id="pullFromFicha">Traer talla / peso de la ficha</button>
+      </div>
+      <div class="helper-note" style="margin-top:18px;">Cómo usarla: en cada consulta completás una sola fila. El IMC y el cambio de peso se calculan solos. La talla aparece automáticamente; si cambia por crecimiento, escribís la nueva talla sobre esa fila y desde el control siguiente se arrastra ese nuevo valor.</div>
+    </section>
+
+    <!-- ===================== CARNET ===================== -->
+    <section class="view" id="view-carnet">
+      <div class="section-head">
+        <h2>Carnet de evolución</h2>
+        <span class="back" data-view="inicio">← Inicio</span>
+      </div>
+
+      <div class="carnet-patient">
+        <div>
+          <div class="name" id="c_nombre">—</div>
+          <div class="sub">Datos registrados en controles</div>
+        </div>
+        <button class="clay" id="buildSummary">Generar resumen WhatsApp</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Fecha</th><th>Peso (kg)</th><th>IMC</th><th>Talla (m)</th><th>% grasa</th><th>% músculo</th><th>Grasa visceral</th></tr>
+          </thead>
+          <tbody id="carnetBody"></tbody>
+        </table>
+      </div>
+
+      <div class="helper-note" style="margin-top:16px;">Este carnet se actualiza automáticamente desde la sección Evolución. Si en un control no se realizó bioimpedancia, los campos de composición corporal quedan en blanco.</div>
+
+      <div class="whats-summary" id="whatsSummary" style="display:none;"></div>
+    </section>
+
+    <!-- ===================== MÓDULOS PLACEHOLDER ===================== -->
+    <section class="view" id="view-intercambios">
+      <div class="section-head"><h2>Intercambios + plan</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="field-grid two" style="margin-bottom:20px;">
+        <div class="field"><label>Paciente seleccionado</label><div class="readout" id="planPaciente">—</div></div>
+        <div class="field"><label>Última actualización</label><input type="date" id="planFecha"></div>
+        <div class="field span2"><label>Hipervínculo al Excel</label><input type="url" id="planExcel" placeholder="https://... o planes/paciente.xlsx"></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Paciente</th><th>Fecha última actualización</th></tr>
+          </thead>
+          <tbody id="planTableBody"></tbody>
+        </table>
+      </div>
+      <div class="row-actions">
+        <button type="button" id="savePlanLink">Guardar link de Excel</button>
+      </div>
+      <div class="helper-note" style="margin-top:18px;">Esta tabla se filtra por el paciente seleccionado. El link puede ser a un archivo local del proyecto o a un Excel online.</div>
+    </section>
+
+    <section class="view" id="view-planes">
+      <div class="section-head"><h2>Planes base</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="placeholder">
+        <div class="tag">Próximamente</div>
+        <h2>Planes base</h2>
+        <p>Aquí iremos incorporando tus planes ya armados (1200, 1400, 1600 kcal, etc.) a partir de tus originales.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-estudios">
+      <div class="section-head"><h2>Estudios</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="field-grid two" style="margin-bottom:20px;">
+        <div class="field"><label>Paciente seleccionado</label><div class="readout" id="studyPatient">—</div></div>
+        <div class="field"><label>Formatos admitidos</label><div class="readout">PDF, imágenes, Word, Excel y otros archivos</div></div>
+      </div>
+      <div class="drop-zone" id="studyDropZone">
+        <h3>Arrastrá estudios acá</h3>
+        <p>Los archivos se guardan asociados al paciente seleccionado.</p>
+        <button type="button" id="chooseStudyFiles">Elegir archivos</button>
+        <input type="file" id="studyFiles" multiple>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Archivo</th><th>Formato</th><th>Tamaño</th><th>Fecha de carga</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="studiesBody"></tbody>
+        </table>
+      </div>
+      <div class="helper-note" style="margin-top:18px;">Primero seleccioná o guardá un paciente. Después podés arrastrar sus estudios y quedan almacenados localmente en este navegador.</div>
+    </section>
+
+    <section class="view" id="view-antropometria">
+      <div class="section-head"><h2>Antropometría</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="placeholder">
+        <div class="tag">Módulo avanzado</div>
+        <h2>Antropometría</h2>
+        <p>Queda preparado para una segunda etapa.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-biblioteca">
+      <div class="section-head"><h2>Biblioteca</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="placeholder">
+        <div class="tag">Próximamente</div>
+        <h2>Biblioteca</h2>
+        <p>Archivo de material clínico y recursos reutilizables.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-menus">
+      <div class="section-head"><h2>Menús</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="placeholder">
+        <div class="tag">Próximamente</div>
+        <h2>Menús</h2>
+        <p>Biblioteca de menús para reutilizar y adaptar.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-recetas">
+      <div class="section-head"><h2>Recetas</h2><span class="back" data-view="inicio">← Inicio</span></div>
+      <div class="placeholder">
+        <div class="tag">Próximamente</div>
+        <h2>Recetas</h2>
+        <p>Biblioteca de recetas y preparaciones.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============ NAVIGATION ============ */
+const labels = {
+  inicio:'Inicio', calendario:'Calendario mensual', ficha:'Ficha paciente', evolucion:'Evolución', carnet:'Carnet',
+  intercambios:'Intercambios + plan', planes:'Planes base', estudios:'Estudios',
+  antropometria:'Antropometría', biblioteca:'Biblioteca', menus:'Menús', recetas:'Recetas'
+};
+function goTo(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===view));
+  document.getElementById('crumb').textContent = labels[view] || 'Inicio';
+  if(view==='evolucion') renderEvolTable();
+  if(view==='carnet') renderCarnet();
+  if(view==='intercambios') renderPlanTable();
+  if(view==='estudios') renderStudiesTable();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+document.querySelectorAll('[data-view]').forEach(el=>{
+  el.addEventListener('click', ()=>goTo(el.dataset.view));
+});
+
+/* ============ CALENDARIO INICIO ============ */
+function renderMonthlyCalendar(){
+  const calendar = document.getElementById('monthlyCalendar');
+  calendar.innerHTML = '';
+  for(let day=1; day<=30; day++){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'calendar-day';
+    button.dataset.day = day;
+    button.innerHTML = `<span class="day-number">${day}</span><span class="day-status">Disponible</span>`;
+    calendar.appendChild(button);
+  }
+}
+
+/* ============ FICHA PACIENTE ============ */
+const fichaIds = ['f_nombre','f_fnac','f_telefono','f_sexo','f_talla_hab','f_peso_hab','f_motivo',
+  'f_antecedentes','f_medicacion','f_labs','f_sintomas','f_fecha_eval','f_peso_act','f_talla_act',
+  'f_actividad','f_objetivo','f_grasa','f_musculo','f_visceral','f_cintura','f_opcional'];
+const PATIENTS_KEY = 'consultorioPacientes';
+const ACTIVE_PATIENT_KEY = 'consultorioPacienteActivo';
+let patients = loadPatients();
+let activePatientId = localStorage.getItem(ACTIVE_PATIENT_KEY) || '';
+
+function loadPatients(){
+  try{
+    return JSON.parse(localStorage.getItem(PATIENTS_KEY)) || [];
+  }catch(e){
+    return [];
+  }
+}
+function storePatients(){
+  localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
+}
+function seedExamplePatient(){
+  if(patients.some(patient=>patient.id==='demo-facundo')) return;
+  patients.push({
+    id:'demo-facundo',
+    nombre:'Facundo',
+    ficha:{ f_nombre:'Facundo' },
+    evolRows:[],
+    plan:{
+      fecha:'2026-09-12',
+      excel:'planes/facundo.xlsx'
+    }
+  });
+  storePatients();
+}
+function collectFicha(){
+  return fichaIds.reduce((data, id)=>{
+    data[id] = document.getElementById(id).value;
+    return data;
+  }, {});
+}
+function applyFicha(data){
+  fichaIds.forEach(id=>{
+    document.getElementById(id).value = data && data[id] ? data[id] : '';
+  });
+  calcEdad();
+  calcImcFicha();
+  updatePatientReadouts();
+}
+function updatePatientReadouts(){
+  const nombre = document.getElementById('f_nombre').value;
+  const talla = document.getElementById('f_talla_hab').value;
+  document.getElementById('e_paciente').textContent = nombre || '—';
+  document.getElementById('c_nombre').textContent = nombre || 'Paciente sin nombre';
+  document.getElementById('planPaciente').textContent = nombre || '—';
+  document.getElementById('studyPatient').textContent = nombre || '—';
+  document.getElementById('e_tallabase').textContent = talla ? talla+' m' : '—';
+  document.getElementById('selectedPatientNote').textContent = activePatientId
+    ? `Paciente seleccionado: ${nombre || 'Sin nombre'}`
+    : 'Guardá una ficha para poder seleccionarla y trabajar todos los módulos con ese paciente.';
+}
+function renderPatientFilter(){
+  const filter = document.getElementById('patientFilter');
+  const search = document.getElementById('patientSearch').value.trim().toLowerCase();
+  filter.innerHTML = '<option value="">Sin paciente seleccionado</option>';
+  patients
+    .filter(patient => !search || patient.nombre.toLowerCase().includes(search))
+    .forEach(patient=>{
+      const option = document.createElement('option');
+      option.value = patient.id;
+      option.textContent = patient.nombre;
+      filter.appendChild(option);
+    });
+  filter.value = activePatientId;
+}
+function saveFicha(){
+  const ficha = collectFicha();
+  const nombre = ficha.f_nombre.trim();
+  if(!nombre){
+    alert('Completá el nombre del paciente antes de guardar.');
+    return;
+  }
+  if(!activePatientId){
+    activePatientId = Date.now().toString();
+  }
+  const currentPatient = patients.find(patient=>patient.id===activePatientId);
+  const savedPatient = {
+    id: activePatientId,
+    nombre,
+    ficha,
+    evolRows: evolRows.map(row=>({...row})),
+    plan: currentPatient && currentPatient.plan ? currentPatient.plan : { fecha:'', excel:'' }
+  };
+  const patientIndex = patients.findIndex(patient=>patient.id===activePatientId);
+  if(patientIndex >= 0) patients[patientIndex] = savedPatient;
+  else patients.push(savedPatient);
+  storePatients();
+  localStorage.setItem(ACTIVE_PATIENT_KEY, activePatientId);
+  renderPatientFilter();
+  updatePatientReadouts();
+  alert('Ficha guardada.');
+}
+function loadPatient(patientId){
+  activePatientId = patientId;
+  if(activePatientId) localStorage.setItem(ACTIVE_PATIENT_KEY, activePatientId);
+  else localStorage.removeItem(ACTIVE_PATIENT_KEY);
+  const patient = patients.find(item=>item.id===patientId);
+  applyFicha(patient ? patient.ficha : {});
+  evolRows = patient && patient.evolRows ? patient.evolRows.map(row=>({...row})) : [];
+  applyPlan(patient ? patient.plan : {});
+  renderPatientFilter();
+  renderEvolTable();
+  renderCarnet();
+  renderPlanTable();
+  renderStudiesTable();
+}
+function newPatient(){
+  activePatientId = '';
+  localStorage.removeItem(ACTIVE_PATIENT_KEY);
+  applyFicha({});
+  evolRows = [];
+  applyPlan({});
+  renderPatientFilter();
+  renderEvolTable();
+  renderCarnet();
+  renderPlanTable();
+  renderStudiesTable();
+  goTo('ficha');
+}
+
+function calcEdad(){
+  const v = document.getElementById('f_fnac').value;
+  const out = document.getElementById('f_edad');
+  if(!v){ out.textContent='—'; return; }
+  const nac = new Date(v), hoy = new Date();
+  let edad = hoy.getFullYear()-nac.getFullYear();
+  const m = hoy.getMonth()-nac.getMonth();
+  if(m<0 || (m===0 && hoy.getDate()<nac.getDate())) edad--;
+  out.textContent = edad + ' años';
+}
+function calcImcFicha(){
+  const p = parseFloat(document.getElementById('f_peso_act').value);
+  const t = parseFloat(document.getElementById('f_talla_act').value);
+  const out = document.getElementById('f_imc');
+  if(!p || !t){ out.textContent='—'; return; }
+  out.textContent = (p/(t*t)).toFixed(1);
+}
+document.getElementById('f_fnac').addEventListener('input', calcEdad);
+document.getElementById('f_peso_act').addEventListener('input', calcImcFicha);
+document.getElementById('f_talla_act').addEventListener('input', calcImcFicha);
+document.getElementById('f_nombre').addEventListener('input', e=>{
+  updatePatientReadouts();
+});
+document.getElementById('f_talla_hab').addEventListener('input', e=>{
+  updatePatientReadouts();
+});
+document.getElementById('saveFicha').addEventListener('click', saveFicha);
+document.getElementById('patientFilter').addEventListener('change', e=>loadPatient(e.target.value));
+document.getElementById('newPatient').addEventListener('click', newPatient);
+document.getElementById('patientSearch').addEventListener('input', renderPatientFilter);
+
+/* ============ INTERCAMBIOS + PLAN ============ */
+function getActivePatient(){
+  return patients.find(patient=>patient.id===activePatientId);
+}
+function applyPlan(plan){
+  document.getElementById('planFecha').value = plan && plan.fecha ? plan.fecha : '';
+  document.getElementById('planExcel').value = plan && plan.excel ? plan.excel : '';
+}
+function renderPlanTable(){
+  const patient = getActivePatient();
+  const body = document.getElementById('planTableBody');
+  body.innerHTML = '';
+  if(!patient){
+    document.getElementById('planPaciente').textContent = document.getElementById('f_nombre').value || '—';
+    body.innerHTML = '<tr><td colspan="2" style="color:var(--ink-soft); text-align:center; padding:22px;">Seleccioná o guardá un paciente para vincular su Excel.</td></tr>';
+    return;
+  }
+  const plan = patient.plan || {};
+  document.getElementById('planPaciente').textContent = patient.nombre || '—';
+  applyPlan(plan);
+  const tr = document.createElement('tr');
+  const nameCell = document.createElement('td');
+  const dateCell = document.createElement('td');
+  nameCell.textContent = patient.nombre || '—';
+  if(plan.excel){
+    const link = document.createElement('a');
+    link.href = plan.excel;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = plan.fecha || 'Abrir Excel';
+    dateCell.appendChild(link);
+  }else{
+    dateCell.textContent = plan.fecha || '—';
+  }
+  tr.appendChild(nameCell);
+  tr.appendChild(dateCell);
+  body.appendChild(tr);
+}
+function savePlanLink(){
+  const patient = getActivePatient();
+  if(!patient){
+    alert('Seleccioná o guardá un paciente antes de cargar el Excel.');
+    return;
+  }
+  patient.plan = {
+    fecha: document.getElementById('planFecha').value,
+    excel: document.getElementById('planExcel').value.trim()
+  };
+  storePatients();
+  renderPlanTable();
+  alert('Link de Excel guardado.');
+}
+document.getElementById('savePlanLink').addEventListener('click', savePlanLink);
+
+/* ============ ESTUDIOS ============ */
+const STUDIES_DB = 'consultorioEstudios';
+const STUDIES_STORE = 'files';
+let studiesDbPromise = null;
+
+function openStudiesDb(){
+  if(studiesDbPromise) return studiesDbPromise;
+  studiesDbPromise = new Promise((resolve, reject)=>{
+    const request = indexedDB.open(STUDIES_DB, 1);
+    request.onupgradeneeded = ()=>{
+      const db = request.result;
+      const store = db.createObjectStore(STUDIES_STORE, {keyPath:'id'});
+      store.createIndex('patientId', 'patientId', {unique:false});
+    };
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+  return studiesDbPromise;
+}
+async function saveStudyFiles(files){
+  const patient = getActivePatient();
+  if(!patient){
+    alert('Seleccioná o guardá un paciente antes de cargar estudios.');
+    return;
+  }
+  if(!files || !files.length) return;
+  const db = await openStudiesDb();
+  const transaction = db.transaction(STUDIES_STORE, 'readwrite');
+  const store = transaction.objectStore(STUDIES_STORE);
+  Array.from(files).forEach(file=>{
+    store.put({
+      id: `${patient.id}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      patientId: patient.id,
+      name: file.name,
+      type: file.type || 'Archivo',
+      size: file.size,
+      createdAt: new Date().toISOString(),
+      file
+    });
+  });
+  transaction.oncomplete = renderStudiesTable;
+}
+async function getPatientStudies(){
+  const patient = getActivePatient();
+  if(!patient) return [];
+  const db = await openStudiesDb();
+  return new Promise((resolve, reject)=>{
+    const transaction = db.transaction(STUDIES_STORE, 'readonly');
+    const index = transaction.objectStore(STUDIES_STORE).index('patientId');
+    const request = index.getAll(patient.id);
+    request.onsuccess = ()=>resolve(request.result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));
+    request.onerror = ()=>reject(request.error);
+  });
+}
+function formatFileSize(bytes){
+  if(bytes < 1024) return `${bytes} B`;
+  if(bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+function formatDateTime(value){
+  return new Date(value).toLocaleString('es-AR', {dateStyle:'short', timeStyle:'short'});
+}
+async function renderStudiesTable(){
+  const body = document.getElementById('studiesBody');
+  const patient = getActivePatient();
+  document.getElementById('studyPatient').textContent = patient ? patient.nombre : (document.getElementById('f_nombre').value || '—');
+  body.innerHTML = '';
+  if(!patient){
+    body.innerHTML = '<tr><td colspan="5" style="color:var(--ink-soft); text-align:center; padding:22px;">Seleccioná o guardá un paciente para ver sus estudios.</td></tr>';
+    return;
+  }
+  const studies = await getPatientStudies();
+  if(!studies.length){
+    body.innerHTML = '<tr><td colspan="5" style="color:var(--ink-soft); text-align:center; padding:22px;">Todavía no hay estudios cargados para este paciente.</td></tr>';
+    return;
+  }
+  studies.forEach(study=>{
+    const tr = document.createElement('tr');
+    const nameCell = document.createElement('td');
+    const typeCell = document.createElement('td');
+    const sizeCell = document.createElement('td');
+    const dateCell = document.createElement('td');
+    const actionsCell = document.createElement('td');
+    const open = document.createElement('span');
+    const remove = document.createElement('span');
+    nameCell.textContent = study.name;
+    typeCell.textContent = study.type;
+    sizeCell.textContent = formatFileSize(study.size);
+    dateCell.textContent = formatDateTime(study.createdAt);
+    open.className = 'file-action';
+    open.textContent = 'Abrir';
+    open.addEventListener('click', ()=>{
+      const url = URL.createObjectURL(study.file);
+      window.open(url, '_blank');
+      setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    });
+    remove.className = 'file-action';
+    remove.textContent = 'Eliminar';
+    remove.addEventListener('click', ()=>deleteStudy(study.id));
+    actionsCell.appendChild(open);
+    actionsCell.appendChild(remove);
+    tr.appendChild(nameCell);
+    tr.appendChild(typeCell);
+    tr.appendChild(sizeCell);
+    tr.appendChild(dateCell);
+    tr.appendChild(actionsCell);
+    body.appendChild(tr);
+  });
+}
+async function deleteStudy(id){
+  const db = await openStudiesDb();
+  const transaction = db.transaction(STUDIES_STORE, 'readwrite');
+  transaction.objectStore(STUDIES_STORE).delete(id);
+  transaction.oncomplete = renderStudiesTable;
+}
+document.getElementById('chooseStudyFiles').addEventListener('click', ()=>{
+  document.getElementById('studyFiles').click();
+});
+document.getElementById('studyFiles').addEventListener('change', e=>{
+  saveStudyFiles(e.target.files);
+  e.target.value = '';
+});
+document.getElementById('studyDropZone').addEventListener('dragover', e=>{
+  e.preventDefault();
+  e.currentTarget.classList.add('dragging');
+});
+document.getElementById('studyDropZone').addEventListener('dragleave', e=>{
+  e.currentTarget.classList.remove('dragging');
+});
+document.getElementById('studyDropZone').addEventListener('drop', e=>{
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragging');
+  saveStudyFiles(e.dataTransfer.files);
+});
+
+/* ============ EVOLUCIÓN ============ */
+let evolRows = [];
+function newEvolRow(prevTalla){
+  return { fecha:'', peso:'', talla: prevTalla || '', grasa:'', musculo:'', visceral:'',
+    basal:'', adherencia:'', hambre:'', actividad:'', medic:'', obs:'' };
+}
+function renderEvolTable(){
+  if(evolRows.length===0) evolRows.push(newEvolRow(document.getElementById('f_talla_hab').value));
+  const body = document.getElementById('evolBody');
+  body.innerHTML = '';
+  let prevPeso = null;
+  evolRows.forEach((row, i)=>{
+    const talla = row.talla || (i>0 ? evolRows[i-1].talla : '') || document.getElementById('f_talla_hab').value || '';
+    row.talla = talla;
+    const peso = parseFloat(row.peso);
+    const t = parseFloat(talla);
+    const imc = (peso && t) ? (peso/(t*t)).toFixed(1) : '';
+    const cambio = (peso!=null && !isNaN(peso) && prevPeso!=null) ? (peso-prevPeso).toFixed(1) : '';
+    prevPeso = !isNaN(peso) ? peso : prevPeso;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="date" value="${row.fecha}" data-f="fecha" data-i="${i}"></td>
+      <td><input type="number" step="0.1" value="${row.peso}" data-f="peso" data-i="${i}" style="width:64px"></td>
+      <td><input type="number" step="0.01" value="${talla}" data-f="talla" data-i="${i}" style="width:58px"></td>
+      <td class="computed">${imc || '—'}</td>
+      <td class="computed">${cambio!=='' ? (cambio>0?'+':'')+cambio : '—'}</td>
+      <td><input type="number" step="0.1" value="${row.grasa}" data-f="grasa" data-i="${i}" style="width:56px"></td>
+      <td><input type="number" step="0.1" value="${row.musculo}" data-f="musculo" data-i="${i}" style="width:56px"></td>
+      <td><input type="number" step="0.1" value="${row.visceral}" data-f="visceral" data-i="${i}" style="width:56px"></td>
+      <td><input type="number" value="${row.basal}" data-f="basal" data-i="${i}" style="width:70px"></td>
+      <td><input type="number" min="1" max="10" value="${row.adherencia}" data-f="adherencia" data-i="${i}" style="width:44px"></td>
+      <td><input type="text" value="${row.hambre}" data-f="hambre" data-i="${i}" style="width:60px"></td>
+      <td><input type="text" value="${row.actividad}" data-f="actividad" data-i="${i}" style="width:80px"></td>
+      <td><input type="text" value="${row.medic}" data-f="medic" data-i="${i}" style="width:100px"></td>
+      <td><input type="text" value="${row.obs}" data-f="obs" data-i="${i}" style="width:120px"></td>
+      <td><span title="Eliminar control" data-del="${i}" style="cursor:pointer; color:var(--clay); font-size:15px;">✕</span></td>
+    `;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = +e.target.dataset.i, f = e.target.dataset.f;
+      evolRows[i][f] = e.target.value;
+      renderEvolTable();
+      // keep focus roughly (best-effort re-render is simple, acceptable for a spreadsheet-like table)
+    });
+  });
+  body.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      evolRows.splice(+e.target.dataset.del, 1);
+      renderEvolTable();
+    });
+  });
+}
+document.getElementById('addEvolRow').addEventListener('click', ()=>{
+  const lastTalla = evolRows.length ? evolRows[evolRows.length-1].talla : document.getElementById('f_talla_hab').value;
+  evolRows.push(newEvolRow(lastTalla));
+  renderEvolTable();
+});
+document.getElementById('pullFromFicha').addEventListener('click', ()=>{
+  const row = newEvolRow(document.getElementById('f_talla_hab').value);
+  row.fecha = document.getElementById('f_fecha_eval').value || '';
+  row.peso = document.getElementById('f_peso_act').value || document.getElementById('f_peso_hab').value || '';
+  row.talla = document.getElementById('f_talla_act').value || document.getElementById('f_talla_hab').value || '';
+  row.grasa = document.getElementById('f_grasa').value || '';
+  row.musculo = document.getElementById('f_musculo').value || '';
+  row.visceral = document.getElementById('f_visceral').value || '';
+  row.actividad = document.getElementById('f_actividad').value || '';
+  evolRows.push(row);
+  renderEvolTable();
+});
+
+/* ============ CARNET ============ */
+function renderCarnet(){
+  document.getElementById('c_nombre').textContent = document.getElementById('f_nombre').value || 'Paciente sin nombre';
+  const body = document.getElementById('carnetBody');
+  body.innerHTML = '';
+  let prevPeso = null;
+  evolRows.forEach((row)=>{
+    if(!row.fecha && !row.peso) return;
+    const peso = parseFloat(row.peso), t = parseFloat(row.talla);
+    const imc = (peso && t) ? (peso/(t*t)).toFixed(1) : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.fecha||'—'}</td><td>${row.peso||'—'}</td><td class="computed">${imc||'—'}</td>
+      <td>${row.talla||'—'}</td><td>${row.grasa||'—'}</td><td>${row.musculo||'—'}</td><td>${row.visceral||'—'}</td>`;
+    body.appendChild(tr);
+  });
+  if(!body.children.length){
+    body.innerHTML = '<tr><td colspan="7" style="color:var(--ink-soft); text-align:center; padding:22px;">Todavía no hay controles cargados en Evolución.</td></tr>';
+  }
+  document.getElementById('whatsSummary').style.display='none';
+}
+document.getElementById('buildSummary').addEventListener('click', ()=>{
+  const nombre = document.getElementById('f_nombre').value || 'Paciente';
+  const filled = evolRows.filter(r=>r.fecha || r.peso);
+  const last = filled[filled.length-1];
+  const first = filled[0];
+  let txt = `Resumen de evolución — ${nombre}\n`;
+  if(!last){ txt += 'Sin controles cargados todavía.'; }
+  else{
+    const peso = parseFloat(last.peso), t = parseFloat(last.talla);
+    const imc = (peso && t) ? (peso/(t*t)).toFixed(1) : '—';
+    txt += `Último control: ${last.fecha||'—'}\nPeso: ${last.peso||'—'} kg · IMC: ${imc}\n`;
+    if(first && filled.length>1){
+      const p0 = parseFloat(first.peso), p1 = parseFloat(last.peso);
+      if(!isNaN(p0) && !isNaN(p1)){
+        const diff = (p1-p0).toFixed(1);
+        txt += `Cambio desde el inicio (${first.fecha||'—'}): ${diff>0?'+':''}${diff} kg\n`;
+      }
+    }
+    if(last.actividad) txt += `Actividad física: ${last.actividad}\n`;
+  }
+  const box = document.getElementById('whatsSummary');
+  box.textContent = txt;
+  box.style.display = 'block';
+});
+
+/* ============ INIT ============ */
+renderMonthlyCalendar();
+seedExamplePatient();
+renderPatientFilter();
+if(activePatientId && patients.some(patient=>patient.id===activePatientId)){
+  loadPatient(activePatientId);
+}else{
+  activePatientId = '';
+  localStorage.removeItem(ACTIVE_PATIENT_KEY);
+  updatePatientReadouts();
+  renderPatientFilter();
+  renderEvolTable();
+  renderCarnet();
+  renderPlanTable();
+  renderStudiesTable();
+}
+</script>
+</body>
+</html>

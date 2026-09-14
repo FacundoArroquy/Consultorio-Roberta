@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calendario mensual · Consultorio</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/calendario.css">
+</head>
+<body data-page="calendario">
+  <div class="shell">
+    <aside class="sidebar"></aside>
+    <main class="main">
+      <header class="topbar">
+        <span class="crumb"></span>
+        <span class="notice">Agenda editable</span>
+      </header>
+      <div class="content">
+        <div class="section-head">
+          <h1>Calendario mensual</h1>
+        </div>
+
+        <div class="card">
+          <h3>Agregar evento</h3>
+          <div class="grid">
+            <div class="field">
+              <label>Título</label>
+              <input id="eventTitle">
+            </div>
+            <div class="field">
+              <label>Paciente</label>
+              <select id="eventPatient"></select>
+            </div>
+            <div class="field">
+              <label>Link</label>
+              <input type="url" id="eventLink" placeholder="https://...">
+            </div>
+            <div class="field">
+              <label>Fecha de inicio</label>
+              <input type="datetime-local" id="eventStart">
+            </div>
+            <div class="field">
+              <label>Duración (min)</label>
+              <input type="number" min="1" step="5" id="eventDuration" value="60">
+            </div>
+            <div class="field">
+              <label>Fecha de fin</label>
+              <div class="readout" id="eventEndPreview">—</div>
+            </div>
+            <div class="field full">
+              <label>Descripción</label>
+              <textarea id="eventDescription"></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="saveEvent">Guardar evento</button>
+            <button type="button" class="secondary" id="clearEvent">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Eventos cargados</h3>
+          <div id="eventsList" class="event-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>30 días del mes</h3>
+          <div id="calendar" class="calendar"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="event-modal" id="eventModal" aria-hidden="true">
+    <div class="event-modal-card" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+      <div class="card-row">
+        <h3 id="eventModalTitle">Evento</h3>
+        <button type="button" class="secondary" id="closeEventModal">Cerrar</button>
+      </div>
+      <dl class="event-detail">
+        <dt>Paciente</dt>
+        <dd id="eventModalPatient">—</dd>
+        <dt>Inicio</dt>
+        <dd id="eventModalStart">—</dd>
+        <dt>Fin</dt>
+        <dd id="eventModalEnd">—</dd>
+        <dt>Duración</dt>
+        <dd id="eventModalDuration">—</dd>
+        <dt>Descripción</dt>
+        <dd id="eventModalDescription">—</dd>
+      </dl>
+      <div class="actions" id="eventModalActions"></div>
+    </div>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ficha paciente · Consultorio</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="ficha">
+  <div class="shell">
+    <aside class="sidebar"></aside>
+    <main class="main">
+      <header class="topbar">
+        <span class="crumb"></span>
+        <span>Paciente: <b data-patient-name>—</b></span>
+      </header>
+
+      <div class="content">
+        <div class="section-head">
+          <h1>Ficha paciente</h1>
+          <button type="button" id="newFichaPatient">Nuevo cliente</button>
+        </div>
+
+        <div class="card">
+          <label for="patientFilter">Seleccionar cliente</label>
+          <div class="patient-bar">
+            <select id="patientFilter"></select>
+            <button type="button" class="secondary" id="saveFichaBase">Guardar datos base</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ficha base</h3>
+          <div class="grid">
+            <div class="field">
+              <label>Nombre</label>
+              <input data-field="f_nombre" data-base-field>
+            </div>
+            <div class="field">
+              <label>Apellido</label>
+              <input data-field="f_apellido" data-base-field>
+            </div>
+            <div class="field">
+              <label>Teléfono</label>
+              <input data-field="f_telefono" data-base-field>
+            </div>
+            <div class="field">
+              <label>Sexo</label>
+              <select data-field="f_sexo" data-base-field>
+                <option value="">—</option>
+                <option>Femenino</option>
+                <option>Masculino</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fecha de nacimiento</label>
+              <input type="date" data-field="f_fnac" data-base-field>
+            </div>
+            <div class="field">
+              <label>Edad actual</label>
+              <div class="readout" id="f_edad">—</div>
+            </div>
+          </div>
+          <p class="notice">Estos datos pertenecen al cliente. Al guardar una consulta nueva no se pisan, salvo que los edites a mano.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
+            <h3 id="consultaTitulo">Consulta base</h3>
+            <button type="button" class="secondary" id="newConsulta">Nueva consulta</button>
+          </div>
+          <div id="consultaTabs" class="consult-tabs"></div>
+          <p class="notice" id="consultaEstado">La primera consulta guardada queda como consulta base del cliente.</p>
+
+          <div class="grid">
+            <div class="field">
+              <label>Fecha de consulta</label>
+              <input type="date" data-field="f_fecha_consulta" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>Peso actual (kg)</label>
+              <input type="number" step="0.1" data-field="f_peso_hab" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>Talla actual (m)</label>
+              <input type="number" step="0.01" data-field="f_talla_hab" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>IMC</label>
+              <div class="readout" id="f_imc">—</div>
+            </div>
+            <div class="field">
+              <label>% grasa</label>
+              <input type="number" step="0.1" data-field="f_grasa" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>% músculo</label>
+              <input type="number" step="0.1" data-field="f_musculo" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>Grasa visceral</label>
+              <input type="number" step="0.1" data-field="f_visceral" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>Cintura (cm)</label>
+              <input type="number" step="0.1" data-field="f_cintura" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>Adherencia 1-10</label>
+              <input type="number" min="1" max="10" data-field="f_adherencia" data-consulta-field>
+            </div>
+            <div class="field full">
+              <label>Motivo de consulta</label>
+              <textarea data-field="f_motivo" data-consulta-field></textarea>
+            </div>
+            <div class="field full">
+              <label>Antecedentes / diagnósticos</label>
+              <textarea data-field="f_antecedentes" data-consulta-field></textarea>
+            </div>
+            <div class="field full">
+              <label>Medicación y suplementos</label>
+              <textarea data-field="f_medicacion" data-consulta-field></textarea>
+            </div>
+            <div class="field full">
+              <label>Laboratorios / estudios relevantes</label>
+              <textarea data-field="f_labs" data-consulta-field></textarea>
+            </div>
+            <div class="field full">
+              <label>Síntomas / observaciones clínicas</label>
+              <textarea data-field="f_sintomas" data-consulta-field></textarea>
+            </div>
+            <div class="field">
+              <label>Actividad física</label>
+              <input data-field="f_actividad" data-consulta-field>
+            </div>
+            <div class="field">
+              <label>Hambre / saciedad</label>
+              <input data-field="f_hambre" data-consulta-field>
+            </div>
+            <div class="field full">
+              <label>Objetivo / conducta acordada</label>
+              <textarea data-field="f_objetivo" data-consulta-field></textarea>
+            </div>
+            <div class="field full">
+              <label>Observaciones de esta consulta</label>
+              <textarea data-field="f_observaciones" data-consulta-field></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="saveFicha">Guardar consulta</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Historial de consultas</h3>
+          <div id="consultasHistorial" class="history-list"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

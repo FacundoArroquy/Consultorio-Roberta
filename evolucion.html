@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evolución · Consultorio</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="evolucion">
+  <div class="shell">
+    <aside class="sidebar"></aside>
+    <main class="main">
+      <header class="topbar">
+        <span class="crumb"></span>
+        <span>Paciente: <b data-patient-name>—</b></span>
+      </header>
+      <div class="content">
+        <div class="section-head">
+          <h1>Evolución</h1>
+        </div>
+        <div class="card">
+          <p class="notice">Paciente seleccionado: <b data-patient-name>—</b></p>
+          <div class="table-wrap">
+            <table id="evolutionTable">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Peso kg</th>
+                  <th>Talla m</th>
+                  <th>IMC</th>
+                  <th>Cambio kg</th>
+                  <th>% grasa</th>
+                  <th>% músculo</th>
+                  <th>Grasa visceral</th>
+                  <th>Req. basal kcal</th>
+                  <th>Adherencia 1-10</th>
+                  <th>Hambre</th>
+                  <th>Actividad física</th>
+                  <th>Cambios medic./supl.</th>
+                  <th>Observaciones</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="evolutionBody"></tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button id="addEvolution">Agregar consulta al historial</button>
+            <button class="secondary" id="pullEvolution">Crear consulta desde última ficha</button>
+          </div>
+          <p class="notice">Evolución muestra todos los registros guardados en Ficha. Cada fila corresponde a una consulta del historial, por eso una consulta nueva se suma debajo sin reemplazar las anteriores.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
