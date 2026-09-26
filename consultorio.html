@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Consultorio 2.0 · Lic. Roberta Dagnino</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&display=swap" rel="stylesheet">
 <style>
   :root{
     --paper:#F8F6EF;
@@ -362,6 +362,7 @@
     .topbar{padding:14px 18px;}
   }
 </style>
+<link rel="stylesheet" href="assets/consultorio-modern.css">
 </head>
 <body>
 <div class="shell">
@@ -369,8 +370,10 @@
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-name">Consultorio<br>Lic. Roberta Dagnino</div>
-      <div class="brand-role">Consultorio 2.0</div>
+      <a class="brand-home" href="index.html" aria-label="Volver a la landing">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span><span class="brand-name">Roberta Dagnino</span><span class="brand-role">Lic. en Nutrición</span></span>
+      </a>
     </div>
     <nav class="navlist" id="navlist">
       <div class="nav-item active" data-view="inicio"><span class="ic">⌂</span><span class="label">Inicio</span></div>
@@ -393,13 +396,13 @@
   <main>
     <div class="topbar">
       <div class="crumb" id="crumb">Inicio</div>
-      <div class="search-box">⌕ <input type="text" placeholder="Buscar paciente..." id="patientSearch"></div>
+      <div class="topbar-tools"><span class="system-status"><i></i> Sistema activo</span><div class="search-box">⌕ <input type="text" placeholder="Buscar paciente..." id="patientSearch"></div><span class="profile-chip">RD</span></div>
     </div>
 
     <!-- ===================== INICIO ===================== -->
     <section class="view active" id="view-inicio">
       <div class="hero">
-        <div class="eyebrow">Consultorio 2.0</div>
+        <div class="eyebrow"><i></i> Consultorio 2.0</div>
         <h1>Tu espacio de trabajo clínico, simple y ordenado.</h1>
         <p>Un lugar único para la ficha del paciente, su evolución y todo el material que usás en cada consulta.</p>
       </div>

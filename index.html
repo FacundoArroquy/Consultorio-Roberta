@@ -1,1 +1,63 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Consultorio 2.0</title><link rel="stylesheet" href="assets/styles.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet"></head><body data-page="inicio"><div class="shell"><aside class="sidebar"></aside><main class="main"><header class="topbar"><span class="crumb"></span><span class="notice">Gestión clínica</span></header><div class="content"><div class="section-head"><h1>Inicio</h1></div><div class="card"><label for="patientFilter">Paciente seleccionado</label><div class="patient-bar"><select id="patientFilter"></select><a href="ficha.html"><button type="button" class="secondary">Nuevo paciente</button></a></div><p class="notice">El paciente seleccionado se utiliza en las páginas clínicas.</p></div><div class="module-grid"><a href="ficha.html"><h3>Ficha paciente</h3><p>Datos personales e información clínica.</p></a><a href="evolucion.html"><h3>Evolución</h3><p>Controles y seguimiento.</p></a><a href="estudios.html"><h3>Estudios</h3><p>Archivos asociados al paciente.</p></a><a href="intercambios.html"><h3>Intercambios + plan</h3><p>Plan y vínculo al Excel.</p></a><a href="calendario.html"><h3>Calendario mensual</h3><p>Agenda de 30 días.</p></a></div></div></main></div><script src="assets/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nutrición cercana y personalizada con la Lic. Roberta Dagnino.">
+  <title>Lic. Roberta Dagnino | Nutrición que acompaña</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/landing.css">
+</head>
+<body class="landing-page">
+  <div class="ambient-orb ambient-orb--one" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb--two" aria-hidden="true"></div>
+  <header class="landing-header">
+    <a class="landing-logo" href="#inicio" aria-label="Inicio"><span class="landing-logo__mark" aria-hidden="true">✦</span><span><strong>Roberta Dagnino</strong><small>Lic. en Nutrición</small></span></a>
+    <nav class="landing-nav" aria-label="Navegación principal"><a href="#enfoque">Mi enfoque</a><a href="#acompanamiento">Cómo te acompaño</a><a href="#contacto">Contacto</a></nav>
+    <a class="button button--compact button--outline" href="consultorio.html">Ingresar</a>
+  </header>
+  <main id="inicio">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <span class="eyebrow"><i></i> Nutrición integral y consciente</span>
+        <h1 id="hero-title">Sentirte bien también puede ser <em>simple.</em></h1>
+        <p>Un espacio para entender tu cuerpo, ordenar tus hábitos y construir una alimentación que se adapte a tu vida. Sin extremos, sin culpa.</p>
+        <div class="hero__actions"><a class="button button--primary" href="#contacto">Reservar una consulta <span aria-hidden="true">→</span></a><a class="text-link" href="#enfoque"><span aria-hidden="true">▷</span> Conocé mi enfoque</a></div>
+        <div class="trust-row" aria-label="Características del servicio"><span><b>✓</b> Plan 100% personalizado</span><span><b>✓</b> Seguimiento cercano</span></div>
+      </div>
+      <div class="hero__visual" aria-label="Vista previa de tu seguimiento nutricional">
+        <div class="visual-halo" aria-hidden="true"></div>
+        <article class="float-card float-card--progress"><span class="float-card__icon">↗</span><span><small>Tu progreso</small><strong>+ 82%</strong></span></article>
+        <article class="float-card float-card--habit"><span class="float-card__icon float-card__icon--peach">✓</span><span><small>Hábito de la semana</small><strong>Hidratación completa</strong></span></article>
+        <div class="phone" role="region" aria-label="Contenido destacado">
+          <div class="phone__speaker"></div>
+          <div class="phone__screen">
+            <div class="phone__top"><span class="phone__mini-logo">✦</span><span class="phone__avatar">RD</span></div>
+            <div class="phone__greeting"><small>Buen día, Clara</small><strong>Tu bienestar, paso a paso.</strong></div>
+            <div class="dynamic-card" id="dynamicCard" aria-live="polite">
+              <div class="dynamic-card__art" id="dynamicArt"><span>🥑</span></div>
+              <div class="dynamic-card__body"><small id="dynamicLabel">IDEA PARA HOY</small><strong id="dynamicTitle">Elegí alimentos que te den energía</strong><p id="dynamicText">Sumá color y variedad a tu plato.</p></div>
+            </div>
+            <div class="weekly-progress"><div><small>Objetivos semanales</small><strong>4 de 5 completados</strong></div><span>80%</span><div class="progress-track"><i></i></div></div>
+            <div class="phone__tabs" aria-hidden="true"><span class="active">⌂</span><span>○</span><span>□</span><span>☺</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="approach" id="enfoque" aria-labelledby="approach-title">
+      <span class="eyebrow eyebrow--center"><i></i> Una mirada diferente</span><h2 id="approach-title">Tu proceso, a tu ritmo.</h2>
+      <p class="section-intro">No se trata de perseguir la perfección. Se trata de crear cambios reales que puedas sostener y disfrutar.</p>
+      <div class="approach-grid" id="acompanamiento">
+        <article class="approach-card"><span>01</span><div class="approach-card__icon">♡</div><h3>Escucha y empatía</h3><p>Empezamos por tu historia, tus tiempos y lo que hoy necesitás.</p></article>
+        <article class="approach-card approach-card--featured"><span>02</span><div class="approach-card__icon">✳</div><h3>Estrategias posibles</h3><p>Herramientas concretas que funcionan dentro de tu rutina real.</p></article>
+        <article class="approach-card"><span>03</span><div class="approach-card__icon">↗</div><h3>Progreso acompañado</h3><p>Revisamos, aprendemos y ajustamos cada paso del recorrido.</p></article>
+      </div>
+    </section>
+    <section class="cta-section" id="contacto"><div><span class="eyebrow"><i></i> Empecemos</span><h2>Tu bienestar merece un plan que se sienta tuyo.</h2></div><a class="button button--light" href="mailto:turnos@robertadagnino.com">Quiero reservar mi consulta <span aria-hidden="true">→</span></a></section>
+  </main>
+  <footer class="landing-footer"><span>© 2026 Lic. Roberta Dagnino</span><span>Nutrición con calidez y evidencia.</span></footer>
+  <script type="module" src="assets/landing.js"></script>
+</body>
+</html>
