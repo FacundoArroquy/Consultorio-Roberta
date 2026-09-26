@@ -31,6 +31,15 @@ Importá este repositorio en Vercel o ejecutá `vercel` desde esta carpeta. No h
 
 ## Estado de los datos
 
-Esta primera versión guarda pacientes y planes en `localStorage`, y los estudios cargados en `IndexedDB` del navegador. Los datos quedan en ese navegador y dispositivo.
+La aplicación puede persistir pacientes, consultas, evolución y eventos en Supabase. La configuración pública está en `assets/supabase-config.js`; completá `CONSULTORIO_SUPABASE_ANON_KEY` con la anon/public key del proyecto. No pongas la `service_role` en ese archivo ni en código frontend.
 
-La aplicación está dividida por módulo: cada pantalla tiene su propio HTML y comparte `assets/styles.css` y `assets/app.js`. La siguiente etapa puede reemplazar esta capa local por Supabase sin cambiar la navegación ni las pantallas: pacientes, evolución, planes, archivos y usuarios pasarán a persistir en la base de datos y Storage.
+Si falta la anon key o Supabase no responde, la app sigue funcionando con `localStorage` como respaldo del navegador.
+
+La migración de base de datos está en `supabase/migrations/20260915005329_create_consultorio_schema.sql`. Para aplicarla en un proyecto con acceso:
+
+```bash
+supabase link --project-ref mcvixyjdoalkavzdkvef
+supabase db push --linked
+```
+
+También se puede ejecutar el SQL de la migración desde el SQL editor de Supabase.

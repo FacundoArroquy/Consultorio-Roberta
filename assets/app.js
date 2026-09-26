@@ -16,6 +16,9 @@ const pages = [
 const PATIENTS_KEY = 'consultorioPacientes';
 const ACTIVE_KEY = 'consultorioPacienteActivo';
 const EVENTS_KEY = 'consultorioEventos';
+const SUPABASE_URL = (window.CONSULTORIO_SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+const SUPABASE_ANON_KEY = window.CONSULTORIO_SUPABASE_ANON_KEY || '';
+const SUPABASE_REST_URL = SUPABASE_URL ? `${SUPABASE_URL}/rest/v1` : '';
 const baseFields = ['f_nombre', 'f_apellido', 'f_fnac', 'f_telefono', 'f_sexo'];
 const consultaFields = ['f_fecha_consulta', 'f_talla_hab', 'f_peso_hab', 'f_grasa', 'f_musculo', 'f_visceral', 'f_cintura', 'f_adherencia', 'f_motivo', 'f_antecedentes', 'f_medicacion', 'f_labs', 'f_sintomas', 'f_actividad', 'f_hambre', 'f_objetivo', 'f_observaciones'];
 
@@ -24,12 +27,166 @@ let events = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]');
 let activeId = localStorage.getItem(ACTIVE_KEY) || '';
 let activeConsultaId = '';
 
+function supabaseEnabled() {
+  return Boolean(SUPABASE_REST_URL && SUPABASE_ANON_KEY);
+}
+
+async function supabaseFetch(path, options = {}) {
+  const response = await fetch(`${SUPABASE_REST_URL}/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
+  if (response.status === 204) return null;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function dbPatientRow(patient) {
+  return {
+    id: patient.id,
+    name: patientName(patient) || patient.nombre || 'Paciente sin nombre',
+    ficha_base: patient.fichaBase || {},
+    ficha: patient.ficha || {},
+    plan: patient.plan || {},
+  };
+}
+
+function dbConsultationRow(patientId, consulta = {}) {
+  return {
+    id: consulta.id,
+    patient_id: patientId,
+    consultation_date: consulta.f_fecha_consulta || null,
+    data: consulta,
+  };
+}
+
+function dbEvolutionRow(patientId, row = {}, index = 0) {
+  const id = row.id || `${patientId}-evol-${index}-${Date.now()}`;
+  return {
+    id,
+    patient_id: patientId,
+    row_order: index,
+    data: { ...row, id },
+  };
+}
+
+function dbEventRow(event = {}) {
+  return {
+    id: event.id,
+    patient_id: event.patientId || null,
+    title: event.title || 'Evento',
+    link: event.link || null,
+    start_at: event.start || null,
+    end_at: event.end || null,
+    duration_minutes: event.duration ? Number(event.duration) : null,
+    description: event.description || null,
+  };
+}
+
+function eventFromDb(row = {}) {
+  return {
+    id: row.id,
+    patientId: row.patient_id || '',
+    title: row.title || '',
+    link: row.link || '',
+    start: row.start_at || '',
+    end: row.end_at || '',
+    duration: row.duration_minutes || '',
+    description: row.description || '',
+    createdAt: row.created_at || '',
+  };
+}
+
+async function loadRemoteData() {
+  if (!supabaseEnabled()) return;
+  const [patientRows, consultationRows, evolutionRows, eventRows] = await Promise.all([
+    supabaseFetch('patients?select=*&order=name.asc'),
+    supabaseFetch('consultations?select=*&order=consultation_date.asc'),
+    supabaseFetch('evolution_rows?select=*&order=row_order.asc'),
+    supabaseFetch('events?select=*&order=start_at.asc'),
+  ]);
+
+  patients = (patientRows || []).map(row => {
+    const consultas = (consultationRows || [])
+      .filter(consulta => consulta.patient_id === row.id)
+      .map(consulta => ({ ...(consulta.data || {}), id: consulta.id }));
+    const evolRows = (evolutionRows || [])
+      .filter(evol => evol.patient_id === row.id)
+      .map(evol => ({ ...(evol.data || {}), id: evol.id }));
+    return migratePatient({
+      id: row.id,
+      nombre: row.name,
+      fichaBase: row.ficha_base || {},
+      ficha: row.ficha || {},
+      consultas,
+      evolRows,
+      plan: row.plan || {},
+    });
+  });
+  events = (eventRows || []).map(eventFromDb);
+  localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
+  localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
+}
+
+async function syncPatientToSupabase(patient) {
+  if (!supabaseEnabled() || !patient?.id) return;
+  await supabaseFetch('patients?on_conflict=id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(dbPatientRow(patient)),
+  });
+
+  await supabaseFetch(`consultations?patient_id=eq.${encodeURIComponent(patient.id)}`, { method: 'DELETE' });
+  if (patient.consultas?.length) {
+    await supabaseFetch('consultations', {
+      method: 'POST',
+      body: JSON.stringify(patient.consultas.map(consulta => dbConsultationRow(patient.id, consulta))),
+    });
+  }
+
+  await supabaseFetch(`evolution_rows?patient_id=eq.${encodeURIComponent(patient.id)}`, { method: 'DELETE' });
+  const rows = (patient.evolRows || []).filter(row => row.source !== 'consulta');
+  if (rows.length) {
+    await supabaseFetch('evolution_rows', {
+      method: 'POST',
+      body: JSON.stringify(rows.map((row, index) => dbEvolutionRow(patient.id, row, index))),
+    });
+  }
+}
+
+async function syncEventsToSupabase() {
+  if (!supabaseEnabled()) return;
+  await supabaseFetch('events?id=not.is.null', { method: 'DELETE' });
+  if (events.length) {
+    await supabaseFetch('events', {
+      method: 'POST',
+      body: JSON.stringify(events.map(dbEventRow)),
+    });
+  }
+}
+
+function queuePatientSync(patient = activePatient()) {
+  syncPatientToSupabase(patient).catch(error => console.error('No se pudo sincronizar paciente con Supabase', error));
+}
+
+function queueEventsSync() {
+  syncEventsToSupabase().catch(error => console.error('No se pudo sincronizar eventos con Supabase', error));
+}
+
 function savePatients() {
   localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
+  queuePatientSync();
 }
 
 function saveEvents() {
   localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
+  queueEventsSync();
 }
 
 function activePatient() {
@@ -80,6 +237,9 @@ function patientSelector() {
     else localStorage.removeItem(ACTIVE_KEY);
     ficha();
     fillPatient();
+    calendar();
+    evolution();
+    carnet();
   };
 }
 
@@ -609,6 +769,103 @@ function consultaToEvolutionRow(consulta = {}) {
   };
 }
 
+function carnetRows(patient) {
+  if (!patient) return [];
+  return [
+    ...(patient.consultas || []).map(consultaToEvolutionRow),
+    ...(patient.evolRows || []).filter(row => row.source !== 'consulta'),
+  ].filter(row => row.fecha || row.peso || row.obs || row.actividad || row.hambre);
+}
+
+function rowBmi(row = {}) {
+  const weight = parseFloat(row.peso);
+  const height = parseFloat(row.talla);
+  return weight && height ? (weight / (height * height)).toFixed(1) : '';
+}
+
+function buildCarnetSummary(patient) {
+  const name = patientName(patient) || 'Paciente';
+  const rows = carnetRows(patient);
+  const lines = [`Resumen de consultas - ${name}`];
+
+  if (!rows.length) {
+    lines.push('Sin consultas o controles cargados todavía.');
+    return lines.join('\n');
+  }
+
+  rows.forEach((row, index) => {
+    const bmi = rowBmi(row) || '—';
+    lines.push(
+      '',
+      `${index + 1}. ${formatDate(row.fecha)}`,
+      `Peso: ${row.peso || '—'} kg · IMC: ${bmi}`,
+    );
+    if (row.talla) lines.push(`Talla: ${row.talla} m`);
+    if (row.grasa || row.musculo || row.visceral) {
+      lines.push(`Composición: grasa ${row.grasa || '—'}% · músculo ${row.musculo || '—'}% · visceral ${row.visceral || '—'}`);
+    }
+    if (row.adherencia) lines.push(`Adherencia: ${row.adherencia}/10`);
+    if (row.hambre) lines.push(`Hambre: ${row.hambre}`);
+    if (row.actividad) lines.push(`Actividad física: ${row.actividad}`);
+    if (row.medic) lines.push(`Medicación/suplementos: ${row.medic}`);
+    if (row.obs) lines.push(`Observaciones: ${row.obs}`);
+  });
+
+  const firstWeight = parseFloat(rows.find(row => row.peso)?.peso || '');
+  const lastWeight = parseFloat([...rows].reverse().find(row => row.peso)?.peso || '');
+  if (!Number.isNaN(firstWeight) && !Number.isNaN(lastWeight) && rows.length > 1) {
+    const diff = (lastWeight - firstWeight).toFixed(1);
+    lines.push('', `Cambio de peso total: ${diff > 0 ? '+' : ''}${diff} kg`);
+  }
+
+  return lines.join('\n');
+}
+
+function carnet() {
+  const body = document.querySelector('#carnetBody');
+  const patient = migratePatient(activePatient());
+  if (!body) return;
+
+  const rows = carnetRows(patient);
+  if (!patient) {
+    body.innerHTML = '<tr><td colspan="4" class="notice">Seleccioná un paciente para ver su carnet.</td></tr>';
+  } else if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="4" class="notice">Sin controles cargados.</td></tr>';
+  } else {
+    body.innerHTML = rows.map(row => `
+      <tr>
+        <td>${escapeHtml(formatDate(row.fecha))}</td>
+        <td>${escapeHtml(row.peso || '—')}</td>
+        <td>${escapeHtml(rowBmi(row) || '—')}</td>
+        <td>${escapeHtml(row.obs || row.actividad || row.hambre || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  const summaryButton = document.querySelector('#generateCarnetSummary');
+  const summaryCard = document.querySelector('#carnetSummaryCard');
+  const summaryText = document.querySelector('#carnetSummaryText');
+  if (summaryButton && summaryCard && summaryText) {
+    summaryButton.onclick = () => {
+      summaryText.textContent = buildCarnetSummary(patient);
+      summaryCard.hidden = false;
+    };
+  }
+
+  const copyButton = document.querySelector('#copyCarnetSummary');
+  if (copyButton && summaryText) {
+    copyButton.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(summaryText.textContent);
+        copyButton.textContent = 'Copiado';
+        setTimeout(() => { copyButton.textContent = 'Copiar'; }, 1600);
+      } catch (error) {
+        alert('No se pudo copiar automáticamente. Podés seleccionar el texto y copiarlo manualmente.');
+      }
+    };
+  }
+}
+
 function syncEvolutionRowToConsulta(patient, row) {
   const consulta = patient?.consultas?.find(item => item.id === row.consultaId);
   if (!consulta) return;
@@ -770,14 +1027,24 @@ function evolution() {
   };
 }
 
-function start() {
+async function start() {
+  try {
+    await loadRemoteData();
+  } catch (error) {
+    console.error('No se pudo cargar Supabase, se usa localStorage', error);
+  }
   seed();
+  if (activeId && !patients.some(patient => patient.id === activeId)) {
+    activeId = '';
+    localStorage.removeItem(ACTIVE_KEY);
+  }
   layout();
   patientSelector();
   ficha();
   fillPatient();
   calendar();
   evolution();
+  carnet();
 }
 
 document.addEventListener('DOMContentLoaded', start);

@@ -1188,22 +1188,30 @@ function renderCarnet(){
 document.getElementById('buildSummary').addEventListener('click', ()=>{
   const nombre = document.getElementById('f_nombre').value || 'Paciente';
   const filled = evolRows.filter(r=>r.fecha || r.peso);
-  const last = filled[filled.length-1];
-  const first = filled[0];
-  let txt = `Resumen de evolución — ${nombre}\n`;
-  if(!last){ txt += 'Sin controles cargados todavía.'; }
+  let txt = `Resumen de consultas - ${nombre}\n`;
+  if(!filled.length){ txt += 'Sin consultas o controles cargados todavía.'; }
   else{
-    const peso = parseFloat(last.peso), t = parseFloat(last.talla);
-    const imc = (peso && t) ? (peso/(t*t)).toFixed(1) : '—';
-    txt += `Último control: ${last.fecha||'—'}\nPeso: ${last.peso||'—'} kg · IMC: ${imc}\n`;
-    if(first && filled.length>1){
-      const p0 = parseFloat(first.peso), p1 = parseFloat(last.peso);
+    filled.forEach((row, index)=>{
+      const peso = parseFloat(row.peso), t = parseFloat(row.talla);
+      const imc = (peso && t) ? (peso/(t*t)).toFixed(1) : '—';
+      txt += `\n${index + 1}. ${row.fecha||'—'}\nPeso: ${row.peso||'—'} kg · IMC: ${imc}\n`;
+      if(row.talla) txt += `Talla: ${row.talla} m\n`;
+      if(row.grasa || row.musculo || row.visceral) txt += `Composición: grasa ${row.grasa||'—'}% · músculo ${row.musculo||'—'}% · visceral ${row.visceral||'—'}\n`;
+      if(row.adherencia) txt += `Adherencia: ${row.adherencia}/10\n`;
+      if(row.hambre) txt += `Hambre: ${row.hambre}\n`;
+      if(row.actividad) txt += `Actividad física: ${row.actividad}\n`;
+      if(row.medic) txt += `Medicación/suplementos: ${row.medic}\n`;
+      if(row.obs) txt += `Observaciones: ${row.obs}\n`;
+    });
+    if(filled.length>1){
+      const firstWeight = filled.find(row=>row.peso);
+      const lastWeight = [...filled].reverse().find(row=>row.peso);
+      const p0 = parseFloat(firstWeight?.peso), p1 = parseFloat(lastWeight?.peso);
       if(!isNaN(p0) && !isNaN(p1)){
         const diff = (p1-p0).toFixed(1);
-        txt += `Cambio desde el inicio (${first.fecha||'—'}): ${diff>0?'+':''}${diff} kg\n`;
+        txt += `\nCambio de peso total: ${diff>0?'+':''}${diff} kg`;
       }
     }
-    if(last.actividad) txt += `Actividad física: ${last.actividad}\n`;
   }
   const box = document.getElementById('whatsSummary');
   box.textContent = txt;

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Weekly Presentation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #0a0a0a;
+        color: white;
+    }
+    .slide {
+        width: 100vw;
+        min-height: 100vh;
+        padding: 40px;
+        box-sizing: border-box;
+        background: linear-gradient(135deg, #020024 0%, #090979 45%, #00d4ff 100%);
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+    .title-slide h1 { font-size: 3rem; color: #ffcc00; margin-bottom: 5px; }
+    .title-slide input.date-input { 
+        font-size: 2rem; color: white; background: transparent; border: none; text-align: center; font-weight: bold; 
+    }
+    .logos { display: flex; gap: 40px; margin-bottom: 50px; }
+    .logos div { background: #1a1a3a; padding: 20px; border-radius: 10px; font-size: 1.5rem; font-weight: bold;}
+    
+    h2 { color: #fff; width: 100%; text-align: left; border-bottom: 2px solid #fff; padding-bottom: 10px;}
+    
+    .content-box {
+        width: 90%; background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 8px; backdrop-filter: blur(5px);
+    }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; color: black; font-size: 0.85rem;}
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: center; }
+    th { background-color: #f2f2f2; }
+    .highlight { background-color: #ffffcc; font-weight: bold;}
+    .editable { background-color: #e6f7ff; border: 1px dashed #0066cc; cursor: text;}
+    
+    .separator-slide h1 { font-size: 5rem; }
+    
+    /* Layout para Estado Cliente y Gráficos */
+    .client-state-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; height: auto;
+    }
+    .chart-container {
+        background: white; border-radius: 8px; padding: 15px; width: 100%; height: 350px; box-sizing: border-box; position: relative;
+    }
+    
+    .dynamic-section { margin-top: 10px; width: 100%; }
+    .dynamic-item { background: rgba(0,0,0,0.5); padding: 15px; margin-bottom: 10px; border-radius: 5px;}
+    .dynamic-item h3 { margin-top: 0; color: #00d4ff; }
+    .dynamic-item p { margin-bottom: 0; }
+    button { padding: 8px 15px; cursor: pointer; background: #0066cc; color: white; border: none; border-radius: 5px; margin-top: 5px;}
+    .btn-save { background: #28a745; }
+    .btn-delete { background: #dc3545; }
+    
+    .tag { padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+    .tag-wim { background: #0066cc; color: white; }
+    .tag-klear { background: #28a745; color: white; }
+</style>
+</head>
+<body onload="renderCharts(); calcularEstimado(); renderClientUpdates();">
+
+<!-- Hoja 1: Portada -->
+<div class="slide title-slide">
+    <div class="logos">
+        <div>Klear</div>
+        <div>WIM win in market place.</div>
+    </div>
+    <h1>weekly</h1>
+    <input type="text" class="date-input" value="25/09">
+</div>
+
+<!-- Hoja 2: Update Clientes (Ordenados por Consultor) -->
+<div class="slide">
+    <h2>Update clientes - Seguimiento</h2>
+    <div class="content-box">
+        <table id="clientUpdateTable">
+            <thead>
+                <tr>
+                    <th>Empresa</th>
+                    <th>Consultor / Área</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="clientUpdateBody">
+                <!-- Se llena dinámicamente ordenado por consultor -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Hoja 3: Planes Clientes Wim -->
+<div class="slide">
+    <h2>Plan clientes Wim</h2>
+    <div style="margin-bottom: 10px; text-align: left; width: 90%;">
+        Días del mes transcurridos: <input type="number" id="diasMes" value="25" oninput="calcularEstimado()" style="width: 50px;"> / 30
+    </div>
+    <div class="content-box" style="overflow-y: auto; max-height: 75vh;">
+        <table id="wimTable">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Métrica</th>
+                    <th>Agosto (Mes Anterior)</th>
+                    <th class="editable">Septiembre (Mes Actual)</th>
+                    <th class="highlight">SEP (Estimado)</th>
+                    <th>YTD</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Cliente 1 -->
+                <tr>
+                    <td rowspan="3"><strong>DeSillas</strong></td>
+                    <td>Real ($)</td>
+                    <td>$171,510,587</td>
+                    <td class="editable" contenteditable="true" data-val="110767299" oninput="this.dataset.val=this.innerText; calcularEstimado()">110767299</td>
+                    <td class="highlight est-val">-</td>
+                    <td>$2,494,412,295</td>
+                </tr>
+                <tr>
+                    <td>Real (u)</td>
+                    <td>1529</td>
+                    <td class="editable" contenteditable="true" data-val="738" oninput="this.dataset.val=this.innerText; calcularEstimado()">738</td>
+                    <td class="highlight est-val">-</td>
+                    <td>19129</td>
+                </tr>
+                <tr>
+                    <td>Real (ASP)</td>
+                    <td>$112,172</td>
+                    <td class="editable" contenteditable="true" data-val="150091" oninput="this.dataset.val=this.innerText; calcularEstimado()">150091</td>
+                    <td class="highlight est-val">-</td>
+                    <td>$130,399</td>
+                </tr>
+                <!-- Cliente 2 -->
+                <tr>
+                    <td rowspan="3"><strong>Nimasa</strong></td>
+                    <td>Real ($)</td>
+                    <td>$161,350,000</td>
+                    <td class="editable" contenteditable="true" data-val="28000000" oninput="this.dataset.val=this.innerText; calcularEstimado()">28000000</td>
+                    <td class="highlight est-val">-</td>
+                    <td>$594,362,585</td>
+                </tr>
+                <tr>
+                    <td>Real (u)</td>
+                    <td>270</td>
+                    <td class="editable" contenteditable="true" data-val="45" oninput="this.dataset.val=this.innerText; calcularEstimado()">45</td>
+                    <td class="highlight est-val">-</td>
+                    <td>996</td>
+                </tr>
+                <tr>
+                    <td>Real (ASP)</td>
+                    <td>$597,592</td>
+                    <td class="editable" contenteditable="true" data-val="622222" oninput="this.dataset.val=this.innerText; calcularEstimado()">622222</td>
+                    <td class="highlight est-val">-</td>
+                    <td>$596,497</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Hoja 4: Reuniones -->
+<div class="slide">
+    <h2>Reuniones Agendadas</h2>
+    <div class="content-box">
+        <table>
+            <tr><th>Horario</th><th>Lunes</th><th>Martes</th><th>Miércoles</th><th>Jueves</th><th>Viernes</th></tr>
+            <tr><td>10:00</td><td contenteditable="true">Mudi</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+            <tr><td>11:00</td><td contenteditable="true">Deposity</td><td contenteditable="true">Verden</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+            <tr><td>12:00</td><td contenteditable="true">TM Rep</td><td contenteditable="true">EVW</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Hoja 5: Separador WIM -->
+<div class="slide separator-slide">
+    <h1>1 WIM</h1>
+</div>
+
+<!-- Hoja 6: Estado Cliente WIM -->
+<div class="slide">
+    <h2>Estado Cliente | Desillas | WIM</h2>
+    <div class="content-box client-state-grid">
+        <div>
+            <button onclick="addTitleDesc('wimDescContainer')">+ Agregar Novedad</button>
+            <div id="wimDescContainer" class="dynamic-section"></div>
+        </div>
+        <div class="chart-container">
+            <canvas id="chartWim"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Hoja 7: Separador KLEAR -->
+<div class="slide separator-slide">
+    <h1>2 KLEAR Farming</h1>
+</div>
+
+<!-- Hoja 8: Estado Cliente KLEAR -->
+<div class="slide">
+    <h2>Estado Cliente | Deposity | KLEAR</h2>
+    <div class="content-box client-state-grid">
+        <div>
+            <div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 5px; margin-bottom: 10px;">
+                <h3 style="margin-top:0; color:#00d4ff;">Catálogo y Publicaciones</h3>
+                <ul style="margin: 0; padding-left: 20px;" contenteditable="true">
+                    <li>Publicaciones Activas: 171 (100%)</li>
+                    <li>Catálogo: 57 (33.3%)</li>
+                    <li>Ganando: 42 (24%)</li>
+                    <li>Perdiendo: 10 (17.5%)</li>
+                    <li>Cerca de ganar: 0 (0%)</li>
+                    <li>Duplicados: 0 (0%)</li>
+                </ul>
+            </div>
+            <button onclick="addTitleDesc('klearDescContainer')">+ Agregar Novedad</button>
+            <div id="klearDescContainer" class="dynamic-section"></div>
+        </div>
+        <div class="chart-container">
+            <canvas id="chartKlear"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Hoja 9: Free Trial -->
+<div class="slide">
+    <h2>Estados Free Trial</h2>
+    <div class="content-box">
+        <table>
+            <tr><th>Nombre</th><th>Estado</th><th>Forms</th><th>Semana fin</th><th>Costos cargados</th></tr>
+            <tr><td>Oxi</td><td>Freetrial</td><td>Completo</td><td>03/08/2026</td><td>Carga Parcial</td></tr>
+            <tr><td>OnlineStore</td><td>Freetrial</td><td>Completo</td><td>04/08/2026</td><td>No</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Hoja 10: Notas Adicionales -->
+<div class="slide">
+    <h2>Notas Adicionales</h2>
+    <div class="content-box">
+        <button onclick="addTitleDesc('globalDescContainer')">+ Agregar Sección</button>
+        <div id="globalDescContainer" class="dynamic-section"></div>
+    </div>
+</div>
+
+<!-- Hoja 11: Final -->
+<div class="slide separator-slide">
+    <h1>¡Muchas gracias!</h1>
+</div>
+
+<script>
+    // Simulación de datos y ordenamiento por Consultor
+    function renderClientUpdates() {
+        const dbClients = [
+            { empresa: "Cazalá", consultor: "Klear Farming", estado: "Activo" },
+            { empresa: "Somos Mudi", consultor: "WIM", estado: "Activo" },
+            { empresa: "Bee Premium", consultor: "Klear Farming", estado: "Activo" },
+            { empresa: "Deposity", consultor: "Klear Farming", estado: "Activo" },
+            { empresa: "DeSillas", consultor: "WIM", estado: "Activo" }
+        ];
+
+        // Se ordenan alfabéticamente por consultor para agrupar los iguales
+        dbClients.sort((a, b) => a.consultor.localeCompare(b.consultor));
+
+        const tbody = document.getElementById('clientUpdateBody');
+        tbody.innerHTML = dbClients.map(c => `
+            <tr>
+                <td><strong>${c.empresa}</strong></td>
+                <td><span class="tag ${c.consultor.includes('WIM') ? 'tag-wim' : 'tag-klear'}">${c.consultor}</span></td>
+                <td>${c.estado}</td>
+            </tr>
+        `).join('');
+    }
+
+    // Calcular estimado mes actual
+    function calcularEstimado() {
+        const dias = parseFloat(document.getElementById('diasMes').value) || 1;
+        const totalDias = 30;
+        const multiplicador = totalDias / dias;
+        
+        const celdasReales = document.querySelectorAll('.editable[data-val]');
+        const celdasEstimadas = document.querySelectorAll('.est-val');
+        
+        celdasReales.forEach((celda, index) => {
+            const valorActual = parseFloat(celda.dataset.val.replace(/[^0-9.-]+/g,"")) || 0;
+            const estimado = valorActual * multiplicador;
+            
+            let prefix = (index % 3 === 0 || index % 3 === 2) ? "$" : "";
+            celdasEstimadas[index].innerText = prefix + estimado.toLocaleString('es-AR', {maximumFractionDigits: 0});
+        });
+    }
+
+    // Agregar sección dinámica con Título y Descripción
+    function addTitleDesc(containerId) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.className = 'dynamic-item';
+        
+        div.innerHTML = `
+            <input type="text" class="dyn-title" placeholder="Título" style="width:95%; margin-bottom:5px; padding:5px;">
+            <textarea class="dyn-desc" placeholder="Descripción..." style="width:95%; height:60px; padding:5px;"></textarea>
+            <div>
+                <button class="btn-save" onclick="saveSection(this)">Guardar</button>
+                <button class="btn-delete" onclick="this.closest('.dynamic-item').remove()">Eliminar</button>
+            </div>
+        `;
+        container.appendChild(div);
+    }
+
+    function saveSection(btn) {
+        const item = btn.closest('.dynamic-item');
+        const titleVal = item.querySelector('.dyn-title').value;
+        const descVal = item.querySelector('.dyn-desc').value;
+        
+        item.innerHTML = `
+            <h3>${titleVal}</h3>
+            <p>${descVal}</p>
+            <div style="margin-top: 10px;">
+                <button onclick="editSection(this, '${titleVal}', '${descVal}')">Editar</button>
+                <button class="btn-delete" onclick="this.closest('.dynamic-item').remove()">Eliminar</button>
+            </div>
+        `;
+    }
+
+    function editSection(btn, oldTitle, oldDesc) {
+        const item = btn.closest('.dynamic-item');
+        item.innerHTML = `
+            <input type="text" class="dyn-title" value="${oldTitle}" style="width:95%; margin-bottom:5px; padding:5px;">
+            <textarea class="dyn-desc" style="width:95%; height:60px; padding:5px;">${oldDesc}</textarea>
+            <div>
+                <button class="btn-save" onclick="saveSection(this)">Guardar</button>
+                <button class="btn-delete" onclick="this.closest('.dynamic-item').remove()">Eliminar</button>
+            </div>
+        `;
+    }
+
+    // Gráficos YTD Semana a Semana (Mock)
+    function renderCharts() {
+        const semanas = Array.from({length: 38}, (_, i) => `Sem ${i + 1}`);
+        const mockDataFacturacion = semanas.map((_, i) => Math.floor(15000000 + Math.sin(i / 2) * 5000000 + i * 400000));
+        const mockDataUnidades = semanas.map((_, i) => Math.floor(100 + Math.cos(i / 2) * 30 + i * 5));
+
+        const createChartConfig = (labelPrefix) => ({
+            type: 'line',
+            data: {
+                labels: semanas,
+                datasets: [
+                    {
+                        label: `${labelPrefix} ($)`,
+                        data: mockDataFacturacion,
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Unidades',
+                        data: mockDataUnidades,
+                        borderColor: '#ffcc00',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: 'black', font: { size: 10 } } }
+                },
+                scales: {
+                    x: { ticks: { color: 'black', font: { size: 9 } } },
+                    y: { 
+                        type: 'linear', display: true, position: 'left',
+                        ticks: { color: 'black', font: { size: 9 } } 
+                    },
+                    y1: { 
+                        type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false },
+                        ticks: { color: 'black', font: { size: 9 } } 
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('chartWim').getContext('2d'), createChartConfig('WIM Facturación'));
+        new Chart(document.getElementById('chartKlear').getContext('2d'), createChartConfig('KLEAR Facturación'));
+    }
+</script>
+</body>
+</html>
