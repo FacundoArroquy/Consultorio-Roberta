@@ -435,6 +435,21 @@ function renderConsultas(patient) {
     .join('');
 }
 
+function loadPlan(patient) {
+  const plan = patient?.plan || {};
+  document.querySelectorAll('[data-plan-field]').forEach(input => {
+    input.value = plan[input.dataset.field] || '';
+  });
+}
+
+function collectPlanFields() {
+  const data = {};
+  document.querySelectorAll('[data-plan-field]').forEach(input => {
+    data[input.dataset.field] = input.value;
+  });
+  return data;
+}
+
 function ficha() {
   const patient = migratePatient(activePatient());
   if (patient?.consultas?.length && !patient.consultas.some(consulta => consulta.id === activeConsultaId)) {
@@ -443,6 +458,7 @@ function ficha() {
   const consulta = selectedConsulta(patient);
   applyFields(patient?.fichaBase || { f_fecha_consulta: todayISO() });
   loadConsulta(consulta || {});
+  loadPlan(patient);
   renderConsultaTabs(patient);
   renderConsultas(patient);
 
@@ -454,10 +470,24 @@ function ficha() {
       localStorage.removeItem(ACTIVE_KEY);
       applyFields({ f_fecha_consulta: todayISO() });
       loadConsulta({});
+      loadPlan(null);
       renderConsultaTabs(null);
       renderConsultas(null);
       patientSelector();
       fillPatient();
+    };
+  }
+
+  const savePlan = document.querySelector('#savePlan');
+  if (savePlan) {
+    savePlan.onclick = () => {
+      if (!activeId) return alert('Selecciona un paciente primero.');
+      const patient = activePatient();
+      if (!patient) return;
+      const planData = collectPlanFields();
+      patient.plan = { ...patient.plan, ...planData };
+      savePatients();
+      alert('Plan de alimentacion guardado.');
     };
   }
 

@@ -67,6 +67,38 @@
 
         <div class="card">
           <div class="card-row">
+            <h3>Plan de alimentacion entregado</h3>
+            <button type="button" class="secondary" id="savePlan">Guardar plan</button>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label>Calorias indicadas (kcal)</label>
+              <input type="number" step="1" data-field="plan_calorias" data-plan-field>
+            </div>
+            <div class="field">
+              <label>Tipo de plan</label>
+              <select data-field="plan_tipo" data-plan-field>
+                <option value="">--</option>
+                <option>Hipocalorico</option>
+                <option>Normocalorico</option>
+                <option>Hipercalorico</option>
+                <option>Cetogenico</option>
+                <option>Vegetariano</option>
+                <option>Vegano</option>
+                <option>Sin TACC</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Observacion breve del plan</label>
+              <textarea data-field="plan_observacion" data-plan-field rows="2"></textarea>
+            </div>
+          </div>
+          <p class="notice">Estos datos pertenecen al plan actual del paciente. Se guardan por separado de las consultas.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-row">
             <h3 id="consultaTitulo">Consulta base</h3>
             <button type="button" class="secondary" id="newConsulta">Nueva consulta</button>
           </div>
