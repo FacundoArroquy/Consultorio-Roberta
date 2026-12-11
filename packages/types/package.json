@@ -1,5 +1,8 @@
 {
   "name": "@nutrifree/types",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  }
 }

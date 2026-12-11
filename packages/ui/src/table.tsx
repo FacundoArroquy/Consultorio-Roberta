@@ -1,3 +1,4 @@
+import { formatClinical } from "@nutrifree/clinical-calculations";
 import type { Key, ReactNode } from "react";
 
 type Column<Row> = {
@@ -7,15 +8,11 @@ type Column<Row> = {
   value: (row: Row) => ReactNode;
 };
 
-const decimal = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 20 });
-
 function showValue(value: ReactNode) {
   if (value == null || (typeof value === "number" && !Number.isFinite(value))) {
-    return <span aria-label="sin dato">—</span>;
+    return <span aria-label="sin dato">{formatClinical(null)}</span>;
   }
-  return typeof value === "number"
-    ? decimal.format(value).replace("-", "−")
-    : value;
+  return typeof value === "number" ? formatClinical(value) : value;
 }
 
 export function DataTable<Row>({

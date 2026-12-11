@@ -55,6 +55,8 @@ Para Playwright, dejá libre el puerto 5173. La prueba inicia Vite y usa Supabas
 
 `pnpm format` aplica Prettier y `pnpm format:check` verifica el formato.
 
-Los componentes compartidos están en `packages/ui` y los tokens en `packages/config/tailwind-preset.css`. Para formularios privados, el hook `useUnsavedChanges` y su diálogo se encuentran en `apps/web/src/layout/unsaved-changes.tsx`.
+Los tipos de Supabase se generan con `pnpm db:types` desde la base local migrada. El archivo se versiona en `packages/types/database.types.ts` y CI verifica que coincida con el esquema. Importá `Database` y los tipos de tablas desde `@nutrifree/types`.
+
+Los componentes compartidos están en `packages/ui` y los tokens en `packages/config/tailwind-preset.css`. Para presentar fechas y números usá `formatDate`, `formatDateTime`, `formatTime` y `formatClinical` desde `@nutrifree/ui`. Para formularios privados, el hook `useUnsavedChanges` y su diálogo se encuentran en `apps/web/src/layout/unsaved-changes.tsx`.
 
 El prototipo HTML está en `legacy/` como referencia. La [puesta en producción](docs/plan/fase-9-migracion-produccion.md) corresponde a la Fase 9.
