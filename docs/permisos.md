@@ -7,12 +7,12 @@ Alineado a buenas prácticas de ISO/IEC 27001 (mínimo privilegio, segregación 
 
 ---
 
-## 0. RIESGO ACTUAL (a corregir en T1.3)
+## 0. Acceso histórico y cierre en T1.3
 
-> **Hoy cualquier persona con la URL del proyecto puede leer, modificar y borrar los datos de pacientes.**
+La migración de T1.3 cierra el acceso a las tablas históricas al aplicarse. La aplicación al proyecto en la nube corresponde al plan de la Fase 9.
 
 - La migración `supabase/migrations/20260915005329_create_consultorio_schema.sql` habilita RLS pero crea políticas `for all to anon, authenticated using (true) with check (true)` sobre `patients`, `consultations`, `evolution_rows` y `events`, y otorga `select, insert, update, delete` a `anon`. Con RLS así, la protección es nula.
-- La **anon key** está escrita en `assets/supabase-config.js` (y en el historial de git). La anon key es pública por diseño; el problema es que, combinada con esas políticas, da acceso total sin login.
+- La **anon key** figuraba en `assets/supabase-config.js` y sigue en el historial de git. La anon key es pública por diseño; el problema es que, combinada con esas políticas, da acceso total sin login.
 - **Corrección:** T1.3 elimina esas políticas y los `grant` a `anon`, renombra las tablas viejas a `legacy_*` sin acceso para `anon`/`authenticated` y crea el modelo nuevo con RLS por organización/rol/asignación. T9.4 rota la anon key y retira las tablas viejas.
 - **Recomendación:** si el proyecto en la nube ya tiene datos reales, aplicar antes un hotfix que solo revoque `anon` y borre las políticas `using (true)` (decisión del dueño; está fuera del alcance de esta fase de documentación).
 
@@ -209,7 +209,7 @@ Triggers (también en `private`):
 | `private.prevent_audit_mutation()` | `BEFORE UPDATE OR DELETE` + `BEFORE TRUNCATE` en `audit_logs` | Lanza excepción siempre. |
 | `private.compute_<tabla>_derived()` | `BEFORE INSERT OR UPDATE`, invoker | Calcula columnas SISTEMA y `calc_snapshot` (ver `erd.md` §1). |
 | `private.assign_responsible_on_patient_insert()` | `AFTER INSERT` en `patients`, definer | Crea la `patient_assignments` del responsable. |
-| `private.validate_assignment()` | `BEFORE INSERT` en `patient_assignments` | El usuario es miembro activo `admin`/`nutricionista` de la misma organización. |
+| `private.validate_assignment()` | `AFTER INSERT OR UPDATE` en `patient_assignments` | Tras aplicar RLS, valida el paciente y la membresía activa `admin`/`nutricionista` de la misma organización. |
 
 Nombres unificados: `docs/plan/fase-1-infra-auth-rls.md` (T1.3) usa los mismos (`is_org_member`, `has_org_role`, `can_access_patient`).
 
