@@ -11,9 +11,9 @@
 - `docker-compose.yml` con el servicio `web` (Node + pnpm, Vite en `localhost:5173`) apuntando al Supabase local.
 - `supabase/seed.sql` con datos **sintéticos** (organización, usuaria de prueba, 3 pacientes ficticios).
 - `.env.example` con `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` locales; `.env` fuera de git.
-- Scripts raíz: `pnpm up` (supabase start + compose up), `pnpm down`, `pnpm db:reset`, `pnpm db:types`, `pnpm db:test`.
+- Scripts raíz: `pnpm run up` (supabase start + compose up), `pnpm run down`, `pnpm db:reset`, `pnpm db:types`, `pnpm db:test`.
 - GitHub Actions: typecheck, lint, test y `supabase db start` + pgTAP en cada PR (el CLI corre con Docker en CI).
-- **Acepta:** desde un clon limpio, `pnpm up` deja la app + base local funcionando; checks del PR en verde.
+- **Acepta:** desde un clon limpio, `pnpm run up` deja la app + base local funcionando; checks del PR en verde.
 - Vercel y Supabase en la nube se conectan en **T9.0**.
 
 ## T1.3 — Esquema de acceso + RLS (cerrar el agujero actual)

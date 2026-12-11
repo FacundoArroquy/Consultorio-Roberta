@@ -14,7 +14,12 @@
     "test": "vitest run --passWithNoTests",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "up": "node scripts/local-environment.mjs up",
+    "down": "node scripts/local-environment.mjs down",
+    "db:reset": "supabase db reset --local",
+    "db:types": "node scripts/local-environment.mjs db:types",
+    "db:test": "supabase test db --local"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
