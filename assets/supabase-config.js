@@ -1,2 +1,0 @@
-window.CONSULTORIO_SUPABASE_URL = 'https://mcvixyjdoalkavzdkvef.supabase.co';
-window.CONSULTORIO_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jdml4eWpkb2Fsa2F2emRrdmVmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4OTI0MTIxMywiZXhwIjoyMTA0ODE3MjEzfQ.-pgPpVznhCWAnaMWE-WEH9ABunILRKROEqBSJDotbzk';

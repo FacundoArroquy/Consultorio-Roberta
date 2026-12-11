@@ -1,7 +1,7 @@
 # Plan maestro — Consultorio NutriFree
 
 Fuente: `Prompt_maestro_Consultorio_NutriFree.pdf` v1.0 (09/12/2026).
-Objetivo: reemplazar el prototipo HTML estático (`consultorio.html`, `ficha.html`, etc. + `assets/app.js`) por una aplicación privada, segura y por fases para la Lic. Roberta Dagnino.
+Objetivo: reemplazar el prototipo HTML estático (archivado en `legacy/`) por una aplicación privada, segura y por fases para la Lic. Roberta Dagnino.
 
 ## Decisiones de arquitectura
 
@@ -71,7 +71,7 @@ Definición de "hecho" de cualquier task:
 - `CLAUDE.md` y `docs/` actualizados si cambió algo de arquitectura.
 
 ## Riesgo actual a resolver primero
-La migración existente (`20260915005329_create_consultorio_schema.sql`) da **acceso total a `anon`** sobre pacientes y consultas (`using (true)`), y la anon key está en `assets/supabase-config.js`. Cualquiera con la URL puede leer/escribir datos clínicos. Se corrige en **T1.3**; si ya hay datos reales cargados, conviene cerrar esas políticas antes (hotfix).
+La migración existente (`20260915005329_create_consultorio_schema.sql`) da **acceso total a `anon`** sobre pacientes y consultas (`using (true)`), y la anon key original figura en el historial del prototipo. Cualquiera con la URL puede leer/escribir datos clínicos. Se corrige en **T1.3**; si ya hay datos reales cargados, conviene cerrar esas políticas antes (hotfix).
 
 ## Pendientes que debe resolver la profesional
 Ver [pendientes-profesional.md](pendientes-profesional.md). Bloquean Fase 5 y partes de 4 y 6, no el resto.

@@ -1,6 +1,8 @@
 # Inventario del prototipo actual (T0.1)
 
 Fuente: código del repo en la rama `feature/fase-0-arquitectura` (páginas HTML, `assets/app.js`, `assets/supabase-config.js`, `supabase/migrations/20260915005329_create_consultorio_schema.sql`).
+Las rutas del prototipo de este inventario son relativas a `legacy/` desde T1.1. Las referencias a Supabase describen el estado histórico.
+
 Destinos: nombres **exactos** de [`diccionario-datos.md`](diccionario-datos.md) / [`erd.md`](erd.md). Se usa en T9.1 (exportador) y T9.2 (importador).
 Estado: **propuesta para validar**. Este documento no contiene datos de pacientes: solo nombres de campos y claves técnicas.
 
