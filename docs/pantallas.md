@@ -131,7 +131,7 @@ Dentro de un paciente, pestañas horizontales bajo el encabezado: **Ficha · Con
   | Nombre | texto | bloquea: obligatorio, 1–80 caracteres |
   | Apellido | texto | bloquea: obligatorio, 1–80 |
   | Fecha de nacimiento | fecha DD/MM/AAAA | bloquea: obligatoria, no futura; avisa si edad > 110 |
-  | DNI | texto numérico | opcional; bloquea si no son 7–8 dígitos; avisa si ya existe |
+  | DNI | texto numérico | opcional; bloquea si no son 7–8 dígitos; aviso de duplicados en T2.2 |
   | Teléfono | texto | opcional (igual que `patients.phone` en el diccionario) — **a validar**: el PDF lo pide en el alta; ¿obligatorio u opcional? |
   | Correo | email | opcional; formato email |
   | Localidad | texto | opcional |

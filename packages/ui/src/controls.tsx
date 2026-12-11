@@ -73,18 +73,34 @@ export function Input({
 
 export function Select({
   label,
+  error,
   id: providedId,
   className = "",
   ...props
-}: ComponentProps<"select"> & { label: string }) {
+}: ComponentProps<"select"> & Pick<FieldProps, "label" | "error">) {
   const generatedId = useId();
   const id = providedId ?? generatedId;
   return (
     <div className={className}>
       <label className="block text-small" htmlFor={id}>
         {label}
+        {props.required && (
+          <span className="text-small text-nf-gris-texto"> (obligatorio)</span>
+        )}
       </label>
-      <select {...props} id={id} className="nf-field" />
+      <select
+        {...props}
+        id={id}
+        className="nf-field"
+        aria-invalid={error ? true : props["aria-invalid"]}
+        aria-errormessage={error ? `${id}-error` : props["aria-errormessage"]}
+      />
+      {error && (
+        <p id={`${id}-error`} className="mt-1 text-small text-estado-error">
+          <span aria-hidden="true">! </span>
+          {error}
+        </p>
+      )}
     </div>
   );
 }

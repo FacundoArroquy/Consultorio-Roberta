@@ -1,8 +1,10 @@
-import { MISSING_VALUE } from "@nutrifree/clinical-calculations";
+import {
+  isCalendarDate,
+  MISSING_VALUE,
+} from "@nutrifree/clinical-calculations";
 
 export const CONSULTORIO_TIME_ZONE = "America/Argentina/Buenos_Aires";
 
-const calendarDate = /^\d{4}-\d{2}-\d{2}$/;
 const timestamp =
   /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:[0-5]\d(?::[0-5]\d(?:\.\d+)?)?)(Z|[+-]\d{2}(?::?\d{2})?)$/;
 
@@ -20,15 +22,6 @@ const localTime = new Intl.DateTimeFormat("es-AR", {
 });
 
 type DateValue = Date | string | null | undefined;
-
-function isCalendarDate(value: string) {
-  if (!calendarDate.test(value) || value.startsWith("0000")) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return (
-    Number.isFinite(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === value
-  );
-}
 
 function asInstant(value: DateValue): Date | null {
   if (value instanceof Date) {

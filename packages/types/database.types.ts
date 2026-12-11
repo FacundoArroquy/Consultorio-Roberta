@@ -67,6 +67,13 @@ export type Database = {
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "audit_logs_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
         ]
       }
       legacy_consultations: {
@@ -410,6 +417,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "patient_assignments_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
             foreignKeyName: "patient_assignments_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -419,6 +433,107 @@ export type Database = {
           {
             foreignKeyName: "patient_assignments_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patients: {
+        Row: {
+          address: string | null
+          admitted_on: string
+          archived_at: string | null
+          birth_date: string
+          city: string | null
+          created_at: string
+          created_by: string
+          email: string | null
+          emergency_contact: string | null
+          first_name: string
+          health_insurance: string | null
+          id: string
+          last_name: string
+          national_id: string | null
+          occupation: string | null
+          organization_id: string
+          phone: string | null
+          responsible_professional_id: string
+          status: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          admitted_on?: string
+          archived_at?: string | null
+          birth_date: string
+          city?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          emergency_contact?: string | null
+          first_name: string
+          health_insurance?: string | null
+          id?: string
+          last_name: string
+          national_id?: string | null
+          occupation?: string | null
+          organization_id: string
+          phone?: string | null
+          responsible_professional_id: string
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          admitted_on?: string
+          archived_at?: string | null
+          birth_date?: string
+          city?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          emergency_contact?: string | null
+          first_name?: string
+          health_insurance?: string | null
+          id?: string
+          last_name?: string
+          national_id?: string | null
+          occupation?: string | null
+          organization_id?: string
+          phone?: string | null
+          responsible_professional_id?: string
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patients_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patients_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patients_responsible_professional_id_fkey"
+            columns: ["responsible_professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patients_updated_by_fkey"
+            columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

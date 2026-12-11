@@ -1,5 +1,5 @@
 import { Button, Card, EmptyState } from "@nutrifree/ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -12,6 +12,8 @@ import {
 } from "react-router";
 import { Home, PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
+import { NewPatient } from "../patients/new-patient";
+import { PatientSummary } from "../patients/patient-summary";
 import { updatePasswordPath } from "./client";
 import type { AuthClient } from "./client";
 import {
@@ -32,9 +34,20 @@ function readNavigation(state: unknown) {
       : undefined;
   return typeof returnTo === "string" &&
     /^\/(?![/\\])/.test(returnTo) &&
-    !returnTo.startsWith(loginPath)
+    !returnTo.startsWith(loginPath) &&
+    returnTo !== "/salir"
     ? returnTo
     : "/inicio";
+}
+
+function SignOut({ onSignOut }: { onSignOut: () => Promise<void> }) {
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void onSignOut();
+  }, [onSignOut]);
+  return <p role="status">Cerrando sesión…</p>;
 }
 
 function SessionRoutes({ client }: { client: AuthClient }) {
@@ -153,6 +166,7 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             </AccessCard>
           }
         />
+        <Route path="/salir" element={<Navigate to={loginPath} replace />} />
         <Route
           path="*"
           element={
@@ -170,6 +184,20 @@ function SessionRoutes({ client }: { client: AuthClient }) {
   }
 
   if (access.kind !== "ready") return null;
+
+  const navigationState: unknown = location.state;
+  if (
+    navigationState &&
+    typeof navigationState === "object" &&
+    "organizationId" in navigationState &&
+    navigationState.organizationId !== organizationId &&
+    access.memberships.some(
+      (entry) => entry.id === navigationState.organizationId,
+    ) &&
+    typeof navigationState.organizationId === "string"
+  ) {
+    setOrganizationId(navigationState.organizationId);
+  }
 
   const organization =
     access.memberships.find((entry) => entry.id === organizationId) ??
@@ -189,8 +217,10 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             roleLabel={roles[organization.role]}
             organization={organization}
             memberships={access.memberships}
-            onSelectOrganization={setOrganizationId}
-            onSignOut={() => void leave()}
+            onSelectOrganization={(id) =>
+              void navigate("/inicio", { state: { organizationId: id } })
+            }
+            onSignOut={() => void navigate("/salir", { replace: true })}
           />
         }
       >
@@ -203,20 +233,65 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             />
           }
         />
-        {availableSections(organization.role).map((section) => (
-          <Route
-            key={section.path}
-            path={section.path}
-            element={
-              <Card>
-                <EmptyState
-                  title={section.empty}
-                  icon={<section.icon size={24} />}
-                />
-              </Card>
-            }
-          />
-        ))}
+        <Route path="/salir" element={<SignOut onSignOut={leave} />} />
+        <Route
+          path="/pacientes"
+          element={
+            <Card>
+              <EmptyState
+                title="Alta de pacientes"
+                action={
+                  <Link
+                    to="/pacientes/nuevo"
+                    className="nf-button nf-button-primary no-underline"
+                  >
+                    Nuevo paciente
+                  </Link>
+                }
+              >
+                Para cargar una ficha, elegí «Nuevo paciente».
+              </EmptyState>
+            </Card>
+          }
+        />
+        <Route
+          path="/pacientes/nuevo"
+          element={
+            <NewPatient
+              key={organization.id}
+              client={client}
+              organizationId={organization.id}
+              userId={access.userId}
+              selfAssignment={organization.role === "nutricionista"}
+            />
+          }
+        />
+        <Route
+          path="/pacientes/:patientId/ficha"
+          element={
+            <PatientSummary
+              key={`${organization.id}:${location.pathname}`}
+              client={client}
+              organizationId={organization.id}
+            />
+          }
+        />
+        {availableSections(organization.role)
+          .filter((entry) => entry.path !== "/pacientes")
+          .map((section) => (
+            <Route
+              key={section.path}
+              path={section.path}
+              element={
+                <Card>
+                  <EmptyState
+                    title={section.empty}
+                    icon={<section.icon size={24} />}
+                  />
+                </Card>
+              }
+            />
+          ))}
         <Route
           path="*"
           element={

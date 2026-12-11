@@ -27,12 +27,12 @@ set local role anon;
 select throws_ok(format('select * from public.%I', table_name), '42501',
   'permission denied for table ' || table_name, 'anon sin lectura en ' || table_name)
 from unnest(array['legacy_patients', 'legacy_consultations', 'legacy_evolution_rows', 'legacy_events',
-  'organizations', 'profiles', 'organization_members', 'patient_assignments', 'audit_logs']) as table_name;
+  'organizations', 'profiles', 'organization_members', 'patient_assignments', 'audit_logs', 'patients']) as table_name;
 
 select throws_ok(format('insert into public.%I default values', table_name), '42501',
   'permission denied for table ' || table_name, 'anon sin escritura en ' || table_name)
 from unnest(array['legacy_patients', 'legacy_consultations', 'legacy_evolution_rows', 'legacy_events',
-  'organizations', 'profiles', 'organization_members', 'patient_assignments', 'audit_logs']) as table_name;
+  'organizations', 'profiles', 'organization_members', 'patient_assignments', 'audit_logs', 'patients']) as table_name;
 
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
@@ -55,7 +55,7 @@ select throws_ok(
 );
 select throws_ok(format('delete from public.%I', table_name), '42501',
   'permission denied for table ' || table_name, 'authenticated sin borrado físico en ' || table_name)
-from unnest(array['organizations', 'profiles', 'organization_members', 'patient_assignments', 'audit_logs']) as table_name;
+from unnest(array['organizations', 'profiles', 'organization_members', 'patient_assignments', 'audit_logs', 'patients']) as table_name;
 
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
 select ok(private.is_org_member('212a2983-fe35-47ff-8cdc-bb7b69200328'), 'El administrativo es miembro');
@@ -69,31 +69,20 @@ with updated as (
   where user_id = (select auth.uid()) returning id
 ) select is((select count(*) from updated), 0::bigint, 'El administrativo no puede elevar su rol');
 
-set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
-select ok(not private.can_access_patient('00000000-0000-4000-8000-000000000020'),
-  'Sin acceso clínico antes de que exista el nuevo modelo de pacientes');
-
-set local request.jwt.claim.sub = 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b';
-select ok(private.has_org_role('212a2983-fe35-47ff-8cdc-bb7b69200328', array['admin']), 'Rol admin vigente');
-select throws_ok(
-  $$ insert into public.patient_assignments (organization_id, patient_id, user_id)
-     values ('212a2983-fe35-47ff-8cdc-bb7b69200328', '00000000-0000-4000-8000-000000000020',
-       '00000000-0000-4000-8000-000000000003') $$,
-  '23503', 'Todavía no hay pacientes habilitados para asignar',
-  'Las asignaciones se bloquean hasta que exista el nuevo modelo de pacientes'
-);
-
 reset role;
--- Relación transaccional con las columnas que consumen los helpers de T2.1.
-create table public.patients (id uuid primary key, organization_id uuid not null);
-alter table public.patients enable row level security;
-revoke all on public.patients from public, anon, authenticated;
-insert into public.patients values
-  ('00000000-0000-4000-8000-000000000020', '212a2983-fe35-47ff-8cdc-bb7b69200328'),
-  ('00000000-0000-4000-8000-000000000021', '212a2983-fe35-47ff-8cdc-bb7b69200328'),
-  ('00000000-0000-4000-8000-000000000022', '00000000-0000-4000-8000-000000000010');
+reset request.jwt.claim.sub;
+insert into public.patients (
+  id, organization_id, first_name, last_name, birth_date, responsible_professional_id, created_by
+) values
+  ('00000000-0000-4000-8000-000000000020', '212a2983-fe35-47ff-8cdc-bb7b69200328',
+   'Uno', 'Sintético', date '1990-01-01', 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b', 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b'),
+  ('00000000-0000-4000-8000-000000000021', '212a2983-fe35-47ff-8cdc-bb7b69200328',
+   'Dos', 'Sintético', date '1990-01-01', 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b', 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b'),
+  ('00000000-0000-4000-8000-000000000022', '00000000-0000-4000-8000-000000000010',
+   'Tres', 'Sintético', date '1990-01-01', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001');
 
 set local role authenticated;
+set local request.jwt.claim.sub = 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b';
 select ok(private.can_access_patient('00000000-0000-4000-8000-000000000020'), 'Admin accede a su paciente');
 select ok(not private.can_access_patient('00000000-0000-4000-8000-000000000022'),
   'Admin no accede a pacientes de otra organización');
@@ -109,7 +98,8 @@ values ('212a2983-fe35-47ff-8cdc-bb7b69200328', '00000000-0000-4000-8000-0000000
   '00000000-0000-4000-8000-000000000003');
 
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
-select is((select count(*) from public.patient_assignments), 0::bigint, 'Una asignación existente queda aislada');
+select is((select count(*) from public.patient_assignments where organization_id = '212a2983-fe35-47ff-8cdc-bb7b69200328'),
+  0::bigint, 'Una asignación existente queda aislada');
 
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 select is((select count(*) from public.patient_assignments), 1::bigint, 'Nutricionista lee su asignación');

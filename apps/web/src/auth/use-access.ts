@@ -19,7 +19,12 @@ export type Access =
   | { kind: "checking" | "unavailable" | "blocked" }
   | { kind: "signed-out"; expired: boolean }
   | { kind: "mfa"; factorId: string }
-  | { kind: "ready"; memberships: Membership[]; fullName: string };
+  | {
+      kind: "ready";
+      memberships: Membership[];
+      fullName: string;
+      userId: string;
+    };
 
 function isRole(role: unknown): role is keyof typeof roles {
   return typeof role === "string" && Object.hasOwn(roles, role);
@@ -76,7 +81,12 @@ async function resolveAccess(
     });
   }
   return memberships.length
-    ? { kind: "ready", memberships, fullName: fullName ?? "Cuenta" }
+    ? {
+        kind: "ready",
+        memberships,
+        fullName: fullName ?? "Cuenta",
+        userId: data.user.id,
+      }
     : { kind: "blocked" };
 }
 
@@ -84,6 +94,7 @@ export function useAccess(client: AuthClient) {
   const [access, setAccess] = useState<Access>({ kind: "checking" });
   const [attempt, setAttempt] = useState(0);
   const hadSession = useRef(false);
+  const verifiedSubject = useRef<string | null>(null);
   const signingOut = useRef(false);
   const pendingCheck = useRef<AbortController | null>(null);
 
@@ -101,18 +112,24 @@ export function useAccess(client: AuthClient) {
           expired: hadSession.current && !signingOut.current,
         });
         hadSession.current = false;
+        verifiedSubject.current = null;
         return;
       }
 
       hadSession.current = true;
       const { signal } = (pendingCheck.current = new AbortController());
-      setAccess({ kind: "checking" });
+      if (verifiedSubject.current !== session.user.id)
+        setAccess({ kind: "checking" });
       // La llamada a Auth se hace fuera del callback para que el SDK libere su bloqueo.
       window.setTimeout(() => {
         if (signal.aborted) return;
         void resolveAccess(client, session, signal)
           .then((result) => {
-            if (!signal.aborted) setAccess(result);
+            if (!signal.aborted) {
+              verifiedSubject.current =
+                result.kind === "ready" ? result.userId : null;
+              setAccess(result);
+            }
           })
           .catch(() => {
             if (!signal.aborted) setAccess({ kind: "unavailable" });
@@ -156,6 +173,7 @@ export function useAccess(client: AuthClient) {
 
   async function signOut() {
     signingOut.current = true;
+    verifiedSubject.current = null;
     pendingCheck.current?.abort();
     setAccess({ kind: "checking" });
     try {

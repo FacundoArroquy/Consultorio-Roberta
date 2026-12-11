@@ -13,3 +13,4 @@ export {
   formatTime,
   toLocalDate,
 } from "./dates";
+export { ageOnDate } from "@nutrifree/clinical-calculations";
