@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import process from "node:process";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -6,7 +7,9 @@ const email = "profesional@example.test";
 
 async function login(page: Page, password: string) {
   await page.getByLabel("Correo").fill(email);
-  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page
+    .getByLabel("Contraseña (obligatorio)", { exact: true })
+    .fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
 }
 
@@ -51,7 +54,11 @@ test("inicia sesión, carga la organización y protege el historial tras cerrar 
     page.getByRole("heading", { name: "Consultorio NutriFree" }),
   ).toBeVisible();
   await page.goto("/inicio?origen=segunda-visita");
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await page.getByRole("button", { name: "Cuenta", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Cuenta" })
+    .getByRole("button", { name: "Cerrar sesión" })
+    .click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/login$/);
@@ -76,6 +83,99 @@ test("Supabase Auth rechaza el registro público", async ({ request }) => {
   );
   expect(response.ok()).toBe(false);
   expect(await response.json()).toMatchObject({ code: "signup_disabled" });
+});
+
+test("el layout de escritorio funciona con teclado y cumple los controles axe AA", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+
+  await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "Ingresá al consultorio" }),
+  ).toBeVisible();
+  const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+  expect(
+    (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
+  ).toEqual([]);
+  await login(page, password);
+  await expect(
+    page.getByRole("heading", { name: "Consultorio NutriFree" }),
+  ).toBeVisible();
+
+  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  await expect(nav.getByRole("link", { name: "Inicio" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.locator("time")).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/);
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Saltar al contenido" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  await page.keyboard.press("/");
+  const search = page.getByRole("dialog", { name: "Buscar pacientes" });
+  await expect(search).toBeVisible();
+  await expect(search.getByRole("button", { name: "Cerrar" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Buscar pacientes" }),
+  ).toBeFocused();
+  expect(
+    (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
+  ).toEqual([]);
+
+  await nav.getByRole("link", { name: "Pacientes" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Pacientes", exact: true }),
+  ).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Pacientes" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("el menú de 360 px se puede abrir, cerrar y navegar sin desplazamiento horizontal", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/login");
+  await login(page, password);
+  await expect(
+    page.getByRole("heading", { name: "Consultorio NutriFree" }),
+  ).toBeVisible();
+  const menuButton = page.getByRole("button", { name: "Abrir menú" });
+  await menuButton.focus();
+  await page.keyboard.press("Enter");
+
+  const menu = page.getByRole("dialog", { name: "Menú" });
+  await expect(menu).toBeVisible();
+  await expect(
+    menu.getByRole("button", { name: "Cerrar", exact: true }),
+  ).toBeFocused();
+  const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+  expect(
+    (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
+  ).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(menuButton).toBeFocused();
+  await menuButton.click();
+  await menu.getByRole("link", { name: "Calendario" }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Calendario", exact: true }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
 });
 
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
@@ -136,5 +236,9 @@ test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   await expect(page).toHaveURL(/\/login$/);
   await login(page, recoveryPassword);
   await expect(page.getByText("Consultorio de prueba")).toBeVisible();
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await page.getByRole("button", { name: "Cuenta", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Cuenta" })
+    .getByRole("button", { name: "Cerrar sesión" })
+    .click();
 });

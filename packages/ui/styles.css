@@ -1,0 +1,37 @@
+@layer components {
+  .nf-button {
+    @apply inline-flex min-h-touch min-w-touch cursor-pointer items-center justify-center gap-2 rounded-control border px-3 py-2 text-center font-bold disabled:cursor-not-allowed;
+  }
+
+  .nf-button:disabled {
+    @apply opacity-60;
+  }
+
+  .nf-button-primary {
+    @apply border-nf-verde-oscuro bg-nf-verde-oscuro text-nf-crema;
+  }
+
+  .nf-button-secondary {
+    @apply border-current bg-transparent text-current;
+  }
+
+  .nf-field {
+    @apply mt-1 block min-h-touch w-full min-w-0 rounded-control border border-nf-verde-700 bg-nf-blanco px-3 py-2 text-body text-nf-verde-oscuro;
+  }
+
+  .nf-field[aria-invalid="true"] {
+    @apply border-2 border-estado-error;
+  }
+
+  .nf-card {
+    @apply rounded-card border border-nf-linea bg-nf-blanco p-4 sm:p-6;
+  }
+
+  .nf-dialog {
+    @apply fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-modal border border-nf-linea bg-nf-blanco p-6 text-nf-verde-oscuro shadow-lg backdrop:bg-nf-negro/55;
+  }
+
+  .nf-dialog-fullscreen {
+    @apply m-0 h-dvh max-h-none w-full max-w-none rounded-none border-0;
+  }
+}

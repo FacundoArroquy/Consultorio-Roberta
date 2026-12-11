@@ -1,6 +1,8 @@
+import { Button, Card, EmptyState } from "@nutrifree/ui";
 import { useState } from "react";
 import {
-  BrowserRouter,
+  createBrowserRouter,
+  RouterProvider,
   Link,
   Navigate,
   Route,
@@ -8,6 +10,8 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
+import { Home, PrivateLayout } from "../layout/private-layout";
+import { availableSections } from "../layout/sections";
 import { updatePasswordPath } from "./client";
 import type { AuthClient } from "./client";
 import {
@@ -46,9 +50,9 @@ function SessionRoutes({ client }: { client: AuthClient }) {
 
   function signOutButton() {
     return (
-      <button type="button" className="secondary" onClick={() => void leave()}>
+      <Button variant="secondary" onClick={() => void leave()}>
         Cerrar sesión
-      </button>
+      </Button>
     );
   }
 
@@ -63,13 +67,11 @@ function SessionRoutes({ client }: { client: AuthClient }) {
   if (access.kind === "unavailable") {
     return (
       <AccessCard>
-        <p role="alert">
+        <p role="alert" className="text-estado-error">
           No se pudo verificar el acceso. Revisá tu conexión y probá de nuevo.
         </p>
         <div className="flex flex-wrap gap-2">
-          <button className="primary" onClick={retry}>
-            Reintentar
-          </button>
+          <Button onClick={retry}>Reintentar</Button>
           {signOutButton()}
         </div>
       </AccessCard>
@@ -90,7 +92,9 @@ function SessionRoutes({ client }: { client: AuthClient }) {
       <AccessCard>
         {access.kind === "signed-out" ? (
           <>
-            <p role="alert">El enlace venció o no es válido.</p>
+            <p role="alert" className="text-estado-error">
+              El enlace venció o no es válido.
+            </p>
             <Link to="/login/recuperar">Solicitar otro enlace</Link>
           </>
         ) : (
@@ -112,7 +116,7 @@ function SessionRoutes({ client }: { client: AuthClient }) {
   if (access.kind === "blocked") {
     return (
       <AccessCard>
-        <p role="alert">
+        <p role="alert" className="text-estado-error">
           Tu cuenta todavía no está habilitada. Pedile acceso a la
           administradora.
         </p>
@@ -179,57 +183,73 @@ function SessionRoutes({ client }: { client: AuthClient }) {
         element={<Navigate to={readNavigation(location.state)} replace />}
       />
       <Route
-        path="/inicio"
         element={
-          <AccessCard>
-            <div className="space-y-2">
-              <h1 className="text-2xl font-bold">Consultorio NutriFree</h1>
-              {access.memberships.length > 1 ? (
-                <label className="block">
-                  Organización
-                  <select
-                    className="field"
-                    value={organization.id}
-                    onChange={(event) => setOrganizationId(event.target.value)}
-                  >
-                    {access.memberships.map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <p>{organization.name}</p>
-              )}
-              <p>{roles[organization.role]}</p>
-            </div>
-            {signOutButton()}
-          </AccessCard>
+          <PrivateLayout
+            fullName={access.fullName}
+            roleLabel={roles[organization.role]}
+            organization={organization}
+            memberships={access.memberships}
+            onSelectOrganization={setOrganizationId}
+            onSignOut={() => void leave()}
+          />
         }
-      />
-      <Route
-        path="*"
-        element={
-          <AccessCard>
-            <h1 className="text-2xl font-bold">Página no disponible</h1>
-            <Link to="/inicio">Ir al inicio</Link>
-            {signOutButton()}
-          </AccessCard>
-        }
-      />
+      >
+        <Route
+          path="/inicio"
+          element={
+            <Home
+              organization={organization.name}
+              roleLabel={roles[organization.role]}
+            />
+          }
+        />
+        {availableSections(organization.role).map((section) => (
+          <Route
+            key={section.path}
+            path={section.path}
+            element={
+              <Card>
+                <EmptyState
+                  title={section.empty}
+                  icon={<section.icon size={24} />}
+                />
+              </Card>
+            }
+          />
+        ))}
+        <Route
+          path="*"
+          element={
+            <Card>
+              <Link to="/inicio">Ir al inicio</Link>
+            </Card>
+          }
+        />
+      </Route>
     </Routes>
   );
 }
 
-export function App({ client }: { client: AuthClient | null }) {
-  return client ? (
-    <BrowserRouter>
-      <SessionRoutes client={client} />
-    </BrowserRouter>
+export function createAppRouter(client: AuthClient | null) {
+  return client
+    ? createBrowserRouter([
+        { path: "*", element: <SessionRoutes client={client} /> },
+      ])
+    : null;
+}
+
+export function App({
+  router,
+}: {
+  router: ReturnType<typeof createAppRouter>;
+}) {
+  return router ? (
+    <RouterProvider router={router} />
   ) : (
     <AccessCard>
-      <p role="alert">Falta configurar el acceso del consultorio.</p>
+      <p role="alert" className="text-estado-error">
+        Falta configurar el acceso del consultorio.
+      </p>
     </AccessCard>
   );
 }

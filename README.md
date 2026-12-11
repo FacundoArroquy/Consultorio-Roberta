@@ -55,4 +55,6 @@ Para Playwright, dejá libre el puerto 5173. La prueba inicia Vite y usa Supabas
 
 `pnpm format` aplica Prettier y `pnpm format:check` verifica el formato.
 
+Los componentes compartidos están en `packages/ui` y los tokens en `packages/config/tailwind-preset.css`. Para formularios privados, el hook `useUnsavedChanges` y su diálogo se encuentran en `apps/web/src/layout/unsaved-changes.tsx`.
+
 El prototipo HTML está en `legacy/` como referencia. La [puesta en producción](docs/plan/fase-9-migracion-produccion.md) corresponde a la Fase 9.

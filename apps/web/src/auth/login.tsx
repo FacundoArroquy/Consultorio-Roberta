@@ -1,3 +1,4 @@
+import { Button, Card, Input, LogoPlaceholder } from "@nutrifree/ui";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -8,17 +9,13 @@ import type { AuthClient } from "./client";
 const networkMessage =
   "No hay conexión a internet. Revisá tu red y probá de nuevo.";
 
-function LogoPlaceholder() {
-  return <p className="text-3xl font-semibold">NutriFree</p>;
-}
-
 export function AccessCard({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-8">
-      <section className="w-full max-w-md space-y-6 rounded-xl border border-[#D9D2BC] bg-white p-6 sm:p-8">
+      <Card className="w-full max-w-md space-y-6 p-6 sm:p-8">
         <LogoPlaceholder />
         {children}
-      </section>
+      </Card>
     </main>
   );
 }
@@ -27,12 +24,15 @@ function Feedback({ error, notice }: { error?: string; notice?: string }) {
   return (
     <>
       {error && (
-        <p role="alert" className="rounded-lg bg-[#FBEAEA] p-3 text-[#B42318]">
+        <p
+          role="alert"
+          className="rounded-lg bg-estado-error-fondo p-3 text-estado-error"
+        >
           {error}
         </p>
       )}
       {notice && (
-        <p role="status" className="rounded-lg bg-[#E7F0ED] p-3">
+        <p role="status" className="rounded-lg bg-nf-sistema p-3">
           {notice}
         </p>
       )}
@@ -78,7 +78,7 @@ export function Login({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Ingresá al consultorio</h1>
+      <h1 className="text-display font-bold">Ingresá al consultorio</h1>
       <Feedback
         error={error}
         notice={
@@ -88,43 +88,36 @@ export function Login({
         }
       />
       <form onSubmit={submit} className="space-y-4">
-        <label className="block">
-          <span>Correo</span>
-          <input
-            className="field"
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-        <div>
-          <label htmlFor="password">Contraseña</label>
-          <div className="flex items-end gap-2">
-            <input
-              id="password"
-              className="field min-w-0"
-              name="password"
-              type={visible ? "text" : "password"}
-              autoComplete="current-password"
-              required
-            />
-            <button
-              className="secondary"
-              type="button"
+        <Input
+          label="Correo"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Input
+          id="password"
+          label="Contraseña"
+          name="password"
+          type={visible ? "text" : "password"}
+          autoComplete="current-password"
+          required
+          trailing={
+            <Button
+              variant="secondary"
               aria-controls="password"
               aria-pressed={visible}
               onClick={() => setVisible(!visible)}
             >
               {visible ? "Ocultar" : "Mostrar"}
-            </button>
-          </div>
-        </div>
-        <button className="primary w-full" disabled={busy}>
+            </Button>
+          }
+        />
+        <Button type="submit" className="w-full" disabled={busy}>
           {busy ? "Ingresando…" : "Entrar"}
-        </button>
+        </Button>
         <Link to="/login/recuperar" state={{ email }}>
           Olvidé mi contraseña
         </Link>
@@ -165,7 +158,7 @@ export function RecoverPassword({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Recuperá tu contraseña</h1>
+      <h1 className="text-display font-bold">Recuperá tu contraseña</h1>
       <Feedback
         error={error}
         notice={
@@ -175,20 +168,17 @@ export function RecoverPassword({
         }
       />
       <form onSubmit={submit} className="space-y-4">
-        <label className="block">
-          Correo
-          <input
-            className="field"
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            defaultValue={initialEmail}
-          />
-        </label>
-        <button className="primary w-full" disabled={busy}>
+        <Input
+          label="Correo"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          defaultValue={initialEmail}
+        />
+        <Button type="submit" className="w-full" disabled={busy}>
           {busy ? "Enviando…" : "Enviar enlace"}
-        </button>
+        </Button>
         <Link to="/login">Volver al ingreso</Link>
       </form>
     </>
@@ -230,23 +220,20 @@ export function UpdatePassword({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Elegí tu contraseña</h1>
+      <h1 className="text-display font-bold">Elegí tu contraseña</h1>
       <Feedback error={error} />
       <form onSubmit={submit} className="space-y-4">
-        <label className="block">
-          Contraseña nueva
-          <input
-            className="field"
-            name="password"
-            type="password"
-            minLength={8}
-            autoComplete="new-password"
-            required
-          />
-        </label>
-        <button className="primary w-full" disabled={busy}>
+        <Input
+          label="Contraseña nueva"
+          name="password"
+          type="password"
+          minLength={8}
+          autoComplete="new-password"
+          required
+        />
+        <Button type="submit" className="w-full" disabled={busy}>
           {busy ? "Guardando…" : "Guardar contraseña"}
-        </button>
+        </Button>
       </form>
     </>
   );
@@ -288,24 +275,21 @@ export function VerifyTotp({
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Verificá tu identidad</h1>
+      <h1 className="text-display font-bold">Verificá tu identidad</h1>
       <Feedback error={error} />
       <form onSubmit={submit} className="space-y-4">
-        <label className="block">
-          Código de 6 dígitos
-          <input
-            className="field"
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            required
-          />
-        </label>
-        <button className="primary w-full" disabled={busy}>
+        <Input
+          label="Código de 6 dígitos"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6}"
+          maxLength={6}
+          required
+        />
+        <Button type="submit" className="w-full" disabled={busy}>
           {busy ? "Verificando…" : "Verificar"}
-        </button>
+        </Button>
       </form>
     </>
   );

@@ -1,0 +1,42 @@
+@theme {
+  --color-nf-verde: #89b8ad;
+  --color-nf-verde-700: #4d7a70;
+  --color-nf-verde-oscuro: #183b33;
+  --color-nf-terracota: #8e4b28;
+  --color-nf-crema: #f7f4e9;
+  --color-nf-lima: #dce97e;
+  --color-nf-blanco: #ffffff;
+  --color-nf-negro: #111113;
+  --color-nf-gris-texto: #5c6660;
+  --color-nf-linea: #d9d2bc;
+  --color-nf-sistema: #e7f0ed;
+  --color-estado-error: #b42318;
+  --color-estado-error-fondo: #fbeaea;
+  --color-estado-exito: #1e6b4f;
+  --color-estado-exito-fondo: #e6f2ec;
+  --color-estado-aviso: #a15c00;
+  --color-estado-aviso-fondo: #fdf1e0;
+
+  --font-sans:
+    "Glacial Indifference", "Century Gothic", "Avenir Next", "Segoe UI",
+    system-ui, sans-serif;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-h3: 1rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-modal: 1rem;
+  --spacing-touch: 2.75rem;
+}

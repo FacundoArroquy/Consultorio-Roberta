@@ -16,10 +16,25 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ["apps/web/src/**/*.{ts,tsx}"],
+    files: ["apps/web/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     plugins: { "react-hooks": reactHooks },
-    rules: reactHooks.configs.recommended.rules,
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name='className'] :matches(Literal[value=/#[0-9a-fA-F]{3,8}/], TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}/])",
+          message: "Usá los tokens NutriFree del preset Tailwind.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='style'] Literal[value=/^#[0-9a-fA-F]{3,8}$/]",
+          message: "Usá los tokens NutriFree del preset Tailwind.",
+        },
+      ],
+    },
   },
   prettier,
 );

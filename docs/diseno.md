@@ -1,7 +1,7 @@
 # Sistema de diseño NutriFree (T0.7)
 
 Fuente: `Prompt_maestro_Consultorio_NutriFree.pdf` v1.0, §02 "Identidad y navegación" y §17 "Contrato de visualización".
-Estado: **propuesta para validar con Roberta**. Se implementa en T1.5 (`packages/ui` + preset Tailwind en `packages/config`).
+Estado: base implementada en T1.5 (`packages/ui` y preset Tailwind en `packages/config`). Los puntos pendientes de Roberta están en la sección 8.
 
 Principio rector: la usuaria no es técnica. **Menos pasos, menos texto, mensajes claros, nada que dependa de saber "cómo funciona por dentro".**
 
@@ -122,7 +122,7 @@ Espaciado en escala de 4 px (4, 8, 12, 16, 24, 32, 48). Radio: 8 px controles, 1
 - Logo arriba; usuaria + "Cerrar sesión" abajo.
 
 ### 4.2 Encabezado de app
-- Barra superior con **buscador de pacientes** (atajo `/`), título de pantalla y menú de usuaria.
+- Barra superior con **buscador de pacientes** (atajo `/`), título de pantalla y menú de usuaria. El diálogo enlaza a Pacientes hasta que T2.2 habilite la búsqueda sobre el listado.
 
 ### 4.3 Encabezado de paciente
 - Fijo (sticky) en todas las rutas `/pacientes/:id/*`, fondo blanco con borde inferior `nf-linea`.
@@ -227,59 +227,9 @@ API: `Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' 
 - **Zoom** al 200 % sin pérdida de contenido; diseño responsive desde 360 px.
 - **Idioma:** `lang="es-AR"`.
 
-## 7. Propuesta de preset Tailwind (`packages/config/tailwind-preset`)
+## 7. Preset Tailwind
 
-Referencia para T1.5 (no es código a crear en esta fase):
-
-```ts
-// packages/config/tailwind-preset.ts
-export default {
-  theme: {
-    extend: {
-      colors: {
-        nf: {
-          verde: '#89B8AD',
-          'verde-700': '#4D7A70',
-          'verde-oscuro': '#183B33',
-          terracota: '#8E4B28',
-          crema: '#F7F4E9',
-          lima: '#DCE97E',
-          blanco: '#FFFFFF',
-          negro: '#111113',
-          'gris-texto': '#5C6660',
-          linea: '#D9D2BC',
-          sistema: '#E7F0ED',
-        },
-        estado: {
-          error: '#B42318',
-          'error-fondo': '#FBEAEA',
-          exito: '#1E6B4F',
-          'exito-fondo': '#E6F2EC',
-          aviso: '#A15C00',
-          'aviso-fondo': '#FDF1E0',
-        },
-      },
-      fontFamily: {
-        sans: ['"Glacial Indifference"', '"Century Gothic"', '"Avenir Next"', '"Segoe UI"', 'system-ui', 'sans-serif'],
-      },
-      fontSize: {
-        micro: ['12px', '16px'],
-        small: ['14px', '20px'],
-        body: ['16px', '24px'],
-        h3: ['16px', '24px'],
-        h2: ['20px', '28px'],
-        h1: ['24px', '32px'],
-        display: ['32px', '40px'],
-      },
-      borderRadius: { control: '8px', card: '12px', modal: '16px' },
-      minHeight: { touch: '44px' },
-      minWidth: { touch: '44px' },
-      ringColor: { DEFAULT: '#183B33' },
-      ringOffsetColor: { DEFAULT: '#F7F4E9' },
-    },
-  },
-};
-```
+Tailwind 4 carga los tokens compartidos con `@theme` en [packages/config/tailwind-preset.css](../packages/config/tailwind-preset.css). Los estilos de botones, campos, tarjetas y diálogos se importan desde `@nutrifree/ui/styles.css`.
 
 Reglas para el equipo: usar solo tokens `nf-*`/`estado-*` (lint que prohíba hex sueltos en `apps/web`); nunca `text-nf-verde` ni `text-nf-lima` sobre fondos claros.
 

@@ -19,7 +19,7 @@ export type Access =
   | { kind: "checking" | "unavailable" | "blocked" }
   | { kind: "signed-out"; expired: boolean }
   | { kind: "mfa"; factorId: string }
-  | { kind: "ready"; memberships: Membership[] };
+  | { kind: "ready"; memberships: Membership[]; fullName: string };
 
 function isRole(role: unknown): role is keyof typeof roles {
   return typeof role === "string" && Object.hasOwn(roles, role);
@@ -54,7 +54,9 @@ async function resolveAccess(
 
   const result = await client
     .from("organization_members")
-    .select("organization_id, role, organizations!inner(name)")
+    .select(
+      "organization_id, role, organizations!inner(name), profiles!organization_members_user_id_fkey!inner(full_name)",
+    )
     .eq("user_id", data.user.id)
     .is("archived_at", null)
     .is("organizations.archived_at", null)
@@ -63,9 +65,19 @@ async function resolveAccess(
 
   if (result.error) return { kind: "unavailable" };
   const memberships: Membership[] = [];
+  let fullName: string | undefined;
   for (const row of result.data) {
     // La relación FK devuelve un objeto; el tipo generado se incorpora en T1.6.
     const organization: unknown = row.organizations;
+    const profile: unknown = row.profiles;
+    if (
+      profile &&
+      typeof profile === "object" &&
+      "full_name" in profile &&
+      typeof profile.full_name === "string"
+    ) {
+      fullName = profile.full_name;
+    }
     if (
       organization &&
       typeof organization === "object" &&
@@ -82,7 +94,7 @@ async function resolveAccess(
     }
   }
   return memberships.length
-    ? { kind: "ready", memberships }
+    ? { kind: "ready", memberships, fullName: fullName ?? "Cuenta" }
     : { kind: "blocked" };
 }
 

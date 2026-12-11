@@ -9,9 +9,11 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
+    "lucide-react": "1.90.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router": "8.5.4"
+    "react-router": "8.5.4",
+    "@nutrifree/ui": "workspace:*"
   },
   "devDependencies": {
     "@nutrifree/config": "workspace:*",
