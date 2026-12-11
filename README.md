@@ -32,7 +32,11 @@ pnpm db:types  # genera packages/types/database.types.ts
 pnpm run down  # detiene el entorno local
 ```
 
-La cuenta sintética del seed es `profesional@example.test`. El flujo de ingreso se incorpora en T1.4.
+La cuenta sintética del seed es `profesional@example.test`. Para ingresar manualmente, usá «Olvidé mi contraseña» en `/login` y abrí el enlace en el correo de prueba. Playwright prepara una contraseña aleatoria usando el CLI local.
+
+### Habilitar una cuenta
+
+Invitá a la persona desde **Authentication → Users** en Supabase. Antes de darle acceso al consultorio, registrá su UUID de Auth en `profiles` y creá una membresía activa en `organization_members` con la organización y el rol correspondientes. En la primera alta, completá `created_by` del perfil con el mismo UUID. El enlace de invitación lleva a la pantalla para elegir la contraseña. El rol se resuelve desde la membresía en la base.
 
 ## Verificaciones
 
@@ -42,8 +46,12 @@ pnpm lint
 pnpm test
 pnpm build
 pnpm exec playwright install chromium
+supabase start
+pnpm db:reset
 pnpm test:e2e
 ```
+
+Para Playwright, dejá libre el puerto 5173. La prueba inicia Vite y usa Supabase local, con la base sembrada.
 
 `pnpm format` aplica Prettier y `pnpm format:check` verifica el formato.
 

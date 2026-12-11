@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-[#F7F4E9] text-[#183B33];
+    font-family: "Glacial Indifference", system-ui, sans-serif;
+  }
+
+  a {
+    @apply text-[#8E4B28] underline underline-offset-4;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-[#183B33];
+  }
+}
+
+@layer components {
+  .field {
+    @apply mt-1 block min-h-11 w-full rounded-lg border border-[#4D7A70] bg-white px-3 py-2;
+  }
+
+  .primary {
+    @apply min-h-11 cursor-pointer rounded-lg bg-[#183B33] px-4 py-2 font-semibold text-[#F7F4E9] disabled:cursor-wait disabled:opacity-70;
+  }
+
+  .secondary {
+    @apply min-h-11 cursor-pointer rounded-lg border border-[#183B33] px-3 py-2;
+  }
+}

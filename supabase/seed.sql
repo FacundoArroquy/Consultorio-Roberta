@@ -1,14 +1,31 @@
 -- Datos descartables del entorno local.
-insert into auth.users (id, aud, role, email, email_confirmed_at, raw_user_meta_data)
+insert into auth.users (
+  instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data, raw_app_meta_data,
+  confirmation_token, recovery_token, email_change, email_change_token_new,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token,
+  created_at, updated_at
+)
 values (
+  '00000000-0000-0000-0000-000000000000',
   'b6d789f5-8684-4e9c-971f-fce3f4a11a1b',
   'authenticated',
   'authenticated',
   'profesional@example.test',
   now(),
-  '{"full_name": "Profesional de prueba"}'
+  '{"full_name": "Profesional de prueba"}',
+  '{"provider": "email", "providers": ["email"]}',
+  '', '', '', '', '', '', '', '', now(), now()
 )
 on conflict (id) do nothing;
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+values (
+  'b6d789f5-8684-4e9c-971f-fce3f4a11a1b',
+  'b6d789f5-8684-4e9c-971f-fce3f4a11a1b',
+  '{"sub":"b6d789f5-8684-4e9c-971f-fce3f4a11a1b","email":"profesional@example.test","email_verified":true}',
+  'email', now(), now()
+)
+on conflict (provider_id, provider) do nothing;
 
 insert into public.profiles (id, full_name, created_by)
 values (
