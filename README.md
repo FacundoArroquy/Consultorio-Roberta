@@ -1,45 +1,29 @@
-# Consultorio 2.0
+# Consultorio NutriFree
 
-Aplicación web estática para organizar fichas de pacientes, evolución, carnet, planes, estudios y material de consulta.
+Aplicación privada de gestión nutricional para la Lic. Roberta Dagnino.
 
-## Ejecutar localmente
+## Desarrollo local
 
-Instalá las dependencias una sola vez:
-
-```bash
-npm install
-```
-
-Para iniciar el modo desarrollo:
+Usá Node.js 22.12 o posterior dentro de la rama 22, o Node.js 24 o posterior, y la versión de pnpm fijada en `package.json`.
 
 ```bash
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-Después abrí la URL que muestra Vite, normalmente `http://localhost:5173`.
+Vite muestra la URL local de la app. El código web vive en `apps/web/` y los paquetes compartidos en `packages/`.
 
-Para verificar la versión de producción localmente:
+## Verificaciones
 
 ```bash
-npm run build
-npm run preview
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-## Publicar en Vercel
+`pnpm format` aplica Prettier y `pnpm format:check` verifica el formato.
 
-Importá este repositorio en Vercel o ejecutá `vercel` desde esta carpeta. No hace falta un build command: `vercel.json` configura la página principal y Vercel sirve los archivos estáticos.
-
-## Estado de los datos
-
-La aplicación puede persistir pacientes, consultas, evolución y eventos en Supabase. La configuración pública está en `assets/supabase-config.js`; completá `CONSULTORIO_SUPABASE_ANON_KEY` con la anon/public key del proyecto. No pongas la `service_role` en ese archivo ni en código frontend.
-
-Si falta la anon key o Supabase no responde, la app sigue funcionando con `localStorage` como respaldo del navegador.
-
-La migración de base de datos está en `supabase/migrations/20260915005329_create_consultorio_schema.sql`. Para aplicarla en un proyecto con acceso:
-
-```bash
-supabase link --project-ref mcvixyjdoalkavzdkvef
-supabase db push --linked
-```
-
-También se puede ejecutar el SQL de la migración desde el SQL editor de Supabase.
+El prototipo HTML está en `legacy/` como referencia. Consultá el [plan de implementación](docs/plan/README.md) para seguir el entorno local con Supabase y la puesta en producción.

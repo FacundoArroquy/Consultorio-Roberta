@@ -1,0 +1,10 @@
+.claude/
+legacy/
+docs/
+*.md
+supabase/
+pnpm-lock.yaml
+**/dist/
+playwright-report/
+test-results/
+Base Planes de alimentaacion.html
