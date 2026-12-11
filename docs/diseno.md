@@ -208,7 +208,7 @@ Implementado en utilidades compartidas (T1.6). **Se guarda con precisión origin
 | Unidad | espacio entre número y unidad | 80,0 kg · 180,0 cm · 12,0 mm |
 | Faltante | — | — |
 
-API: `Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })` para fechas. Para números, **formateador propio** `formatClinical` (`packages/clinical-calculations`, re-exportado por `packages/ui`) que usa `Intl.NumberFormat('es-AR')` solo para decimales y miles, y después reemplaza el guion por el signo menos U+2212 (`−`) y arma `número + espacio + %` / `pp` / unidad, porque `Intl.NumberFormat('es-AR')` devuelve `-` y pega el `%` sin espacio. Es el único formateador para UI, PDF y tooltips; se prueba con CALC-020.
+API de fechas: `formatDate`, `formatDateTime` y `formatTime` de `packages/ui` usan `Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })` para fechas. Para números, **formateador propio** `formatClinical` (`packages/clinical-calculations`, re-exportado por `packages/ui`) que usa `Intl.NumberFormat('es-AR')` solo para decimales y miles, y después reemplaza el guion por el signo menos U+2212 (`−`) y arma `número + espacio + %` / `pp` / unidad, porque `Intl.NumberFormat('es-AR')` devuelve `-` y pega el `%` sin espacio. Para laboratorio, `reportDecimals` conserva la cantidad de decimales que informa el resultado. Es el único formateador para UI, PDF y tooltips; se prueba con CALC-020.
 
 **Precisión al mostrar (PDF §10):** peso, talla, perímetros, pliegues e IMC → 1 decimal; ICC → 2; composición en kg → hasta 2; laboratorio → según informe (se respeta lo cargado).
 

@@ -1,5 +1,8 @@
 {
   "name": "@nutrifree/clinical-calculations",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
 }

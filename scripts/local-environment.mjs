@@ -59,7 +59,7 @@ function generateTypes() {
   const destination = "packages/types/database.types.ts";
   const temporary = `${destination}.${process.pid}.tmp`;
   try {
-    writeFileSync(temporary, types, { flag: "wx" });
+    writeFileSync(temporary, `${types.trimEnd()}\n`, { flag: "wx" });
     renameSync(temporary, destination);
   } finally {
     rmSync(temporary, { force: true });

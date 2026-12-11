@@ -63,6 +63,9 @@ importers:
       '@nutrifree/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@nutrifree/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@tailwindcss/vite':
         specifier: ^4.3.0
         version: 4.3.5(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))
@@ -96,6 +99,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@nutrifree/clinical-calculations':
+        specifier: workspace:*
+        version: link:../clinical-calculations
       react:
         specifier: ^19.2.0
         version: 19.3.1

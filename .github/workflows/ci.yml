@@ -28,12 +28,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - uses: supabase/setup-cli@v3
         with:
           version: 2.105.0
       - run: supabase db start
       - run: supabase db reset --local
       - run: supabase test db --local
+      - name: Verificar tipos generados
+        run: |
+          node scripts/local-environment.mjs db:types
+          git diff --exit-code -- packages/types/database.types.ts
 
   login:
     name: Login E2E

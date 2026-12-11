@@ -3,6 +3,8 @@ import {
   Card,
   Dialog,
   EmptyState,
+  formatDate,
+  toLocalDate,
   LogoPlaceholder,
   Select,
 } from "@nutrifree/ui";
@@ -28,20 +30,13 @@ import {
 } from "./sections";
 
 function BuenosAiresDate() {
-  const date = new Date();
-  const displayed = new Intl.DateTimeFormat("es-AR", {
-    timeZone: "America/Argentina/Buenos_Aires",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
-  const [day, month, year] = displayed.split("/");
+  const date = toLocalDate(new Date());
   return (
     <time
-      dateTime={`${year}-${month}-${day}`}
+      dateTime={date ?? undefined}
       className="text-small text-nf-gris-texto"
     >
-      {displayed}
+      {formatDate(date)}
     </time>
   );
 }

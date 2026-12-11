@@ -67,31 +67,13 @@ async function resolveAccess(
   const memberships: Membership[] = [];
   let fullName: string | undefined;
   for (const row of result.data) {
-    // La relación FK devuelve un objeto; el tipo generado se incorpora en T1.6.
-    const organization: unknown = row.organizations;
-    const profile: unknown = row.profiles;
-    if (
-      profile &&
-      typeof profile === "object" &&
-      "full_name" in profile &&
-      typeof profile.full_name === "string"
-    ) {
-      fullName = profile.full_name;
-    }
-    if (
-      organization &&
-      typeof organization === "object" &&
-      "name" in organization &&
-      typeof organization.name === "string" &&
-      typeof row.organization_id === "string" &&
-      isRole(row.role)
-    ) {
-      memberships.push({
-        id: row.organization_id,
-        name: organization.name,
-        role: row.role,
-      });
-    }
+    if (!row.organizations || !row.profiles || !isRole(row.role)) continue;
+    fullName = row.profiles.full_name;
+    memberships.push({
+      id: row.organization_id,
+      name: row.organizations.name,
+      role: row.role,
+    });
   }
   return memberships.length
     ? { kind: "ready", memberships, fullName: fullName ?? "Cuenta" }

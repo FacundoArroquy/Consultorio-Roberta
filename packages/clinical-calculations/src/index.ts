@@ -1,0 +1,2 @@
+export { formatClinical, MISSING_VALUE } from "./format";
+export type { ClinicalMagnitude } from "./format";

@@ -1,3 +1,4 @@
+import type { Database } from "@nutrifree/types";
 import { createClient } from "@supabase/supabase-js";
 
 export const updatePasswordPath = "/login/actualizar-contrasena";
@@ -21,7 +22,7 @@ export function createAuthClient() {
     );
   }
 
-  return createClient(url, key, {
+  return createClient<Database>(url, key, {
     auth: { storage: window.sessionStorage, flowType: "implicit" },
   });
 }
