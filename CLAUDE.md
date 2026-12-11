@@ -13,7 +13,7 @@ Sistema de gestión para el consultorio de nutrición de Roberta: registro de pa
 
 - Front: Vite + React + TypeScript estricto + Tailwind, en monorepo pnpm (`apps/web`, `packages/*`). El prototipo HTML se conserva en `legacy/` como referencia. Los comandos de desarrollo y verificación están en `README.md`.
 - Backend: Supabase (Postgres + Auth + Storage privado + RLS). Sin API propia: la autorización y la lógica de negocio viven en RLS, RPC y triggers de Postgres.
-- Desarrollo local con Docker: `supabase start` + `docker compose` (app web). Supabase en la nube y Vercel se conectan recién en Fase 9.
+- Desarrollo local con Docker: `pnpm run up` inicia Supabase y Docker Compose. Supabase en la nube y Vercel se conectan recién en Fase 9.
 
 Documentación de diseño (Fase 0), en `docs/`:
 - `docs/inventario-prototipo.md`: campos del prototipo actual, su origen (localStorage / Supabase) y su destino en el modelo nuevo; riesgo actual.
