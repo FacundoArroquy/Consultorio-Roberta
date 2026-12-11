@@ -2,6 +2,7 @@
 
 ## T2.1 — Tabla `patients` y alta de paciente
 - Migración: UUID, nombre, apellido, fecha nacimiento, DNI opcional, teléfono, correo, localidad, domicilio, ocupación, obra social, contacto de emergencia, profesional responsable, estado (`activo|seguimiento|alta|inactivo|archivado`), `archived_at`.
+- En esa migración, agregar las FKs compuestas de `patient_assignments` y `audit_logs` a `patients (organization_id, id)`.
 - Formulario de alta con Zod; edad calculada.
 - **Acepta:** alta sin DNI funciona; DNI/nombre nunca son clave primaria.
 

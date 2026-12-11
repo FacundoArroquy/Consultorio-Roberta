@@ -22,6 +22,7 @@
 - Eliminar las políticas `using (true)` y los `grant` a `anon` de la migración vieja.
 - Renombrar las tablas viejas a `legacy_patients`, `legacy_consultations`, `legacy_evolution_rows`, `legacy_events`, con RLS sin policies y sin grants para `anon`/`authenticated` (solo se leen con service role en T9.1). Ver `docs/erd.md` §12.
 - Triggers genéricos `private.set_audit_columns()` (columnas de auditoría de fila), `private.audit_row_change()`, `private.enforce_state_transition()` y `private.guard_finalized_children()` (ver `docs/permisos.md` §3.1 y §4). Patrón de privilegios por columna (`revoke update` de tabla + `grant update (<columnas>)`) para tablas con estado protegido, aplicado por cada fase a sus tablas.
+- T2.1 agrega las referencias compuestas de `patient_assignments` y `audit_logs` a la nueva tabla `patients`. Hasta entonces, el helper clínico devuelve falso y el trigger rechaza altas de asignaciones.
 - Tests pgTAP: anon no ve nada; usuario de otra organización no ve nada; administrativo no ve tablas clínicas.
 - **Acepta:** tests pgTAP en verde; `supabase db lint` y advisors de seguridad sin errores.
 
