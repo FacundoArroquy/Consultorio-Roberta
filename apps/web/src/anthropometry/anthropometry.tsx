@@ -22,6 +22,7 @@ import {
   optionalText,
 } from "../patients/clinical-text-form";
 import { localNumeric, readNumeric } from "../patients/clinical-number";
+import { AnthropometryCharts } from "./charts";
 import { Comparison } from "./comparison";
 import { Composition } from "./composition";
 import { activityLevels, siteGroups, sites } from "./sites";
@@ -104,6 +105,12 @@ export function Anthropometry({
         results={results}
         selectedId={current?.id ?? NEW}
         onEdit={setSelected}
+      />
+
+      <AnthropometryCharts
+        assessments={assessments}
+        measurements={measurements}
+        results={results}
       />
 
       <Card>
