@@ -64,10 +64,10 @@ export function Consultations({
   client: AuthClient;
   organizationId: string;
 }) {
-  const { patientId = "" } = useParams();
+  const { patientId = "", consultaId } = useParams();
   const cache = useQueryClient();
   const [draftId, setDraftId] = useState(() => crypto.randomUUID());
-  const [editing, setEditing] = useState<string>();
+  const [selected, setSelected] = useState<string | undefined>(consultaId);
   const queryKey = ["consultations", organizationId, patientId];
   const identity = { organization_id: organizationId, patient_id: patientId };
   const data = useQuery({
@@ -104,7 +104,10 @@ export function Consultations({
       </>
     );
 
-  const consultation = data.data.consultations.find(({ id }) => id === editing);
+  const consultation = data.data.consultations.find(
+    ({ id }) => id === selected,
+  );
+  const editing = consultation?.id;
   const body = data.data.body.find(
     ({ consultation_id }) => consultation_id === editing,
   );
@@ -121,7 +124,7 @@ export function Consultations({
         <Button
           variant="secondary"
           onClick={() => {
-            setEditing(undefined);
+            setSelected(undefined);
             setDraftId(crypto.randomUUID());
           }}
         >
@@ -132,7 +135,7 @@ export function Consultations({
           <select
             className="nf-field"
             value={editing ?? ""}
-            onChange={(event) => setEditing(event.target.value || undefined)}
+            onChange={(event) => setSelected(event.target.value || undefined)}
           >
             <option value="">Nueva consulta</option>
             {data.data.consultations.map((entry) => (
@@ -214,7 +217,7 @@ export function Consultations({
             });
             if (error) throw error;
             await cache.invalidateQueries({ queryKey });
-            setEditing(id);
+            setSelected(id);
           }}
         >
           <div className="grid gap-4 sm:grid-cols-3">

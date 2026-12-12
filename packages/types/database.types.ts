@@ -180,6 +180,13 @@ export type Database = {
             referencedColumns: ["patient_id", "id"]
           },
           {
+            foreignKeyName: "bioimpedance_assessments_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
             foreignKeyName: "bioimpedance_assessments_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -286,6 +293,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "consultations"
             referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "body_measurements_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
           },
           {
             foreignKeyName: "body_measurements_updated_by_fkey"
@@ -397,6 +411,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "consultations"
             referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_goals_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
           },
           {
             foreignKeyName: "clinical_goals_updated_by_fkey"
@@ -854,6 +875,13 @@ export type Database = {
             referencedColumns: ["patient_id", "id"]
           },
           {
+            foreignKeyName: "dietary_assessments_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
             foreignKeyName: "dietary_assessments_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -948,6 +976,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "consultations"
             referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "documents_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
           },
           {
             foreignKeyName: "documents_updated_by_fkey"
@@ -1876,6 +1911,48 @@ export type Database = {
           },
           {
             foreignKeyName: "clinical_goals_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      v_patient_evolution: {
+        Row: {
+          bmi: number | null
+          body_fat_pct: number | null
+          body_measured_on: string | null
+          consultation_at: string | null
+          consultation_id: string | null
+          consultation_on: string | null
+          consultation_type: string | null
+          fat_free_mass_kg: number | null
+          fat_mass_kg: number | null
+          height_cm: number | null
+          hip_cm: number | null
+          observations: string | null
+          omron_device_model: string | null
+          omron_measured_on: string | null
+          organization_id: string | null
+          patient_id: string | null
+          skeletal_muscle_pct: number | null
+          status: string | null
+          visceral_fat_level: number | null
+          waist_cm: number | null
+          waist_hip_ratio: number | null
+          weight_kg: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultations_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "consultations_organization_id_patient_id_fkey"
             columns: ["organization_id", "patient_id"]
             isOneToOne: false
             referencedRelation: "v_patient_list"

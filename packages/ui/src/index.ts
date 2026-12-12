@@ -16,3 +16,14 @@ export {
 export { ageOnDate } from "@nutrifree/clinical-calculations";
 
 export { delta_abs, delta_pct } from "@nutrifree/clinical-calculations";
+export {
+  filterByDateRange,
+  goalDistance,
+  summarizeEvolution,
+  validReadings,
+} from "@nutrifree/clinical-calculations";
+export type {
+  EvolutionReading,
+  EvolutionReference,
+  EvolutionSummary,
+} from "@nutrifree/clinical-calculations";

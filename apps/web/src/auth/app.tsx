@@ -16,7 +16,7 @@ import { Home, PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
 import { DietaryAssessment } from "../patients/dietary-assessment";
 import { Consultations } from "../patients/consultations";
-import { Goals } from "../patients/goals";
+import { Evolution } from "../patients/evolution";
 import { ProfessionalCriteria } from "../patients/professional-criteria";
 import { ClinicalHistory } from "../patients/clinical-history";
 import { EditPatient } from "../patients/edit-patient";
@@ -230,6 +230,9 @@ function SessionRoutes({ client }: { client: AuthClient }) {
     access.memberships.find((entry) => entry.id === organizationId) ??
     access.memberships[0];
 
+  const consultations = (
+    <Consultations client={client} organizationId={organization.id} />
+  );
   const patientScope = `${access.userId}:${organization.id}`;
   function searchPatients(term: string) {
     setPatientSearch({ scope: patientScope, term });
@@ -372,21 +375,16 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               />
             )}
             {organization.role !== "administrativo" && (
-              <Route
-                path="consultas"
-                element={
-                  <Consultations
-                    client={client}
-                    organizationId={organization.id}
-                  />
-                }
-              />
+              <Route path="consultas">
+                <Route index element={consultations} />
+                <Route path=":consultaId" element={consultations} />
+              </Route>
             )}
             {organization.role !== "administrativo" && (
               <Route
                 path="evolucion"
                 element={
-                  <Goals client={client} organizationId={organization.id} />
+                  <Evolution client={client} organizationId={organization.id} />
                 }
               />
             )}
