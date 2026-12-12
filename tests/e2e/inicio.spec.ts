@@ -416,6 +416,34 @@ test("guarda antecedentes y un cambio de dosis con historial", async ({
       .getByText("Dosis anterior"),
   ).toBeVisible();
 });
+test("guarda una consulta sintética, la cierra y registra una corrección", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+  await page.goto("/pacientes/e4fa956e-df74-4fbf-b1ec-4dad42d5b002/consultas");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await page.getByLabel("Peso (kg)", { exact: true }).fill("80");
+  await page.getByLabel("Talla (cm)", { exact: true }).fill("180");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page.getByText("24,7 kg/m²")).toBeVisible();
+  await page.getByRole("button", { name: "Finalizar consulta" }).click();
+  await page.getByRole("button", { name: "Confirmar finalización" }).click();
+  await expect(
+    page.getByRole("heading", { name: /Consulta finalizada/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Corregir consulta" }).click();
+  await page.getByLabel("Nuevo valor").fill("Motivo sintético corregido");
+  await page
+    .getByLabel("Motivo de la corrección")
+    .fill("Corrección sintética de prueba");
+  await page.getByRole("button", { name: "Guardar corrección" }).click();
+  await expect(
+    page.getByText("Motivo sintético corregido", { exact: true }),
+  ).toBeVisible();
+});
+
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   page,
   request,
