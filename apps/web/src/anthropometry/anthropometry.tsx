@@ -22,6 +22,7 @@ import {
   optionalText,
 } from "../patients/clinical-text-form";
 import { localNumeric, readNumeric } from "../patients/clinical-number";
+import { Comparison } from "./comparison";
 import { Composition } from "./composition";
 import { activityLevels, siteGroups, sites } from "./sites";
 
@@ -41,7 +42,7 @@ export function Anthropometry({
   const query = useQuery({
     queryKey,
     queryFn: async ({ signal }) => {
-      const [assessments, measurements] = await Promise.all([
+      const [assessments, measurements, results] = await Promise.all([
         client
           .from("anthropometry_assessments")
           .select("*")
@@ -57,12 +58,20 @@ export function Anthropometry({
           .eq("patient_id", patientId)
           .is("archived_at", null)
           .abortSignal(signal),
+        client
+          .from("anthropometry_results")
+          .select("*")
+          .eq("organization_id", organizationId)
+          .eq("patient_id", patientId)
+          .is("archived_at", null)
+          .abortSignal(signal),
       ]);
-      if (assessments.error || measurements.error)
-        throw assessments.error ?? measurements.error;
+      if (assessments.error || measurements.error || results.error)
+        throw assessments.error ?? measurements.error ?? results.error;
       return {
         assessments: assessments.data,
         measurements: measurements.data,
+        results: results.data,
       };
     },
   });
@@ -78,7 +87,7 @@ export function Anthropometry({
       </Card>
     );
 
-  const { assessments, measurements } = query.data;
+  const { assessments, measurements, results } = query.data;
   const current = assessments.find((entry) => entry.id === selected);
   const currentMeasurements = new Map(
     measurements
@@ -89,6 +98,14 @@ export function Anthropometry({
 
   return (
     <div className="space-y-4">
+      <Comparison
+        assessments={assessments}
+        measurements={measurements}
+        results={results}
+        selectedId={current?.id ?? NEW}
+        onEdit={setSelected}
+      />
+
       <Card>
         <h3 className="text-h3 font-bold">Evaluaciones antropométricas</h3>
         <div className="mt-3 flex flex-wrap items-end gap-3">

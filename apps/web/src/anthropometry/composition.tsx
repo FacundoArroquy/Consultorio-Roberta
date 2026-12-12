@@ -120,6 +120,9 @@ export function Composition({
               );
             if (error) throw error;
             await cache.invalidateQueries({ queryKey });
+            await cache.invalidateQueries({
+              queryKey: ["anthropometry", organizationId, patientId],
+            });
           }}
         >
           <h3 className="text-h3 font-bold">Cargar resultado externo</h3>
