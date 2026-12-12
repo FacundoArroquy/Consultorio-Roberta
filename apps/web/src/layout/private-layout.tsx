@@ -226,7 +226,9 @@ export function PrivateLayout({
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-10 border-b border-nf-linea bg-nf-blanco">
+        <header
+          className={`z-10 border-b border-nf-linea bg-nf-blanco ${/^\/pacientes\/[^/]+\/ficha/.test(location.pathname) ? "" : "sticky top-0"}`}
+        >
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
             <Button
               variant="secondary"
