@@ -1,5 +1,8 @@
 import {
   Button,
+  Card,
+  delta_abs,
+  delta_pct,
   Input,
   Select,
   formatDate,
@@ -22,6 +25,8 @@ import {
 import { Omron } from "./omron";
 import { Requirements } from "./requirements";
 import { localNumeric, readNumeric } from "./clinical-number";
+
+import { ConsultationActions } from "./consultation-actions";
 
 const consultationTypes = {
   primera: "Primera consulta",
@@ -139,9 +144,27 @@ export function Consultations({
         </label>
       </div>
       {consultation?.status === "finalizada" ? (
-        <p>
-          Consulta finalizada · {formatDateTime(consultation.consultation_at)}
-        </p>
+        <Card>
+          <h2 className="text-h2 font-bold">
+            Consulta finalizada · {formatDateTime(consultation.consultation_at)}
+          </h2>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            {notes.map(([key, label]) => (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd className="whitespace-pre-wrap">
+                  {consultation[key] || "—"}
+                </dd>
+              </div>
+            ))}
+            {measurements.map(([key, label]) => (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd>{formatClinical(body?.[key])}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
       ) : (
         <ClinicalTextForm
           key={editing ?? draftId}
@@ -206,7 +229,7 @@ export function Consultations({
               label="Hora de consulta"
               name="consultation_time"
               type="time"
-              defaultValue={formatTime(clinicalDate)}
+              defaultValue={formatTime(clinicalDate).replace(/ h$/, "")}
               required
             />
             <Select
@@ -270,6 +293,14 @@ export function Consultations({
         </ClinicalTextForm>
       )}
       {consultation && (
+        <ConsultationActions
+          key={consultation.id}
+          client={client}
+          consultation={consultation}
+          body={body}
+        />
+      )}
+      {consultation && (
         <Omron
           key={consultation.id}
           client={client}
@@ -288,6 +319,70 @@ export function Consultations({
           consultation={consultation}
           suggestedWeight={body?.weight_kg}
         />
+      )}
+      {consultation && body && (
+        <Card>
+          <h2 className="text-h2 font-bold">Diferencias entre consultas</h2>
+          {(() => {
+            const index = data.data.consultations.findIndex(
+              ({ id }) => id === consultation.id,
+            );
+            const previous = data.data.consultations[index + 1];
+            const first = data.data.consultations.at(-1);
+            const baselines = [
+              ["Primera consulta", first],
+              ["Consulta anterior", previous],
+            ] as const;
+            const indicators = [
+              ["weight_kg", "Peso", "kg"],
+              ["waist_cm", "Cintura", "cm"],
+              ["bmi", "IMC", "kg/m²"],
+            ] as const;
+            return baselines.map(([label, entry]) => {
+              const baseline =
+                entry?.id !== consultation.id &&
+                data.data.body.find(
+                  ({ consultation_id }) => consultation_id === entry?.id,
+                );
+              return (
+                <div key={label}>
+                  <h3 className="font-bold">{label}</h3>
+                  <dl>
+                    {indicators.map(([key, title, unit]) => {
+                      const source = {
+                        indicator: key,
+                        unit,
+                        methodId: key,
+                        version: "v1",
+                      };
+                      const current = { ...source, value: body[key] };
+                      const reference = baseline
+                        ? { ...source, value: baseline[key] }
+                        : null;
+                      return (
+                        <div key={key}>
+                          <dt>{title}</dt>
+                          <dd>
+                            {formatClinical(
+                              delta_abs(current, reference).value,
+                              "numero",
+                              { unit },
+                            )}{" "}
+                            ·{" "}
+                            {formatClinical(
+                              delta_pct(current, reference).value,
+                              "variacionPorcentual",
+                            )}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              );
+            });
+          })()}
+        </Card>
       )}
       {consultation && (
         <dl className="grid gap-2 sm:grid-cols-3">

@@ -14,3 +14,5 @@ export {
   toLocalDate,
 } from "./dates";
 export { ageOnDate } from "@nutrifree/clinical-calculations";
+
+export { delta_abs, delta_pct } from "@nutrifree/clinical-calculations";
