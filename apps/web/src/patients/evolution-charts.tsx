@@ -109,9 +109,43 @@ export function EvolutionChart({
     first.time === last.time
       ? [first.time - 7 * day, last.time + 7 * day]
       : [first.time, last.time];
+  const values = plotted.flatMap((point) =>
+    series.flatMap(({ indicator }) => {
+      const value = point[indicator.id];
+      return typeof value === "number" ? [value] : [];
+    }),
+  );
+  const targets = series.flatMap((entry) =>
+    entry.goals.flatMap((goal) =>
+      [goal.target_value, goal.target_min, goal.target_max].filter(
+        (value): value is number => value !== null,
+      ),
+    ),
+  );
+  const bounds = [...values, ...targets];
+  const low = Math.min(...bounds);
+  const high = Math.max(...bounds);
+  const margin = Math.max((high - low) * 0.2, Math.abs(high) * 0.03, 1);
+  const yDomain: [number, number] = [
+    Math.floor(low - margin),
+    Math.ceil(high + margin),
+  ];
+  const radius = plotted.length <= 8 ? 5 : plotted.length <= 16 ? 4 : 3;
+  const provisional = plotted.some((point) =>
+    rows.some(
+      (row) => row.consultation_id === point.key && row.status === "borrador",
+    ),
+  );
   const model = series[0].model;
   const excluded = Math.max(...series.map((entry) => entry.excluded));
-  const hasGoals = series.some((entry) => entry.goals.length > 0);
+  const goalList = series.flatMap((entry) => entry.goals);
+  const hasLine = goalList.some((goal) => goal.target_value !== null);
+  const hasBand = goalList.some(
+    (goal) =>
+      goal.target_value === null &&
+      goal.target_min !== null &&
+      goal.target_max !== null,
+  );
   const unit = indicators.length === 1 ? unitOf(indicators[0]) : "kg";
   const heading = unit ? `${title} (${unit})` : title;
   const summary = `Gráfico de líneas: ${heading}. ${plotted.length} ${
@@ -125,8 +159,14 @@ export function EvolutionChart({
           <h3 className="text-h3 font-bold">{heading}</h3>
           <p className="text-small text-nf-gris-texto">
             {omron && `Estimación Omron${model ? ` · equipo ${model}` : ""}. `}
-            {hasGoals && "La línea punteada marca el objetivo."}
+            {hasLine && "La línea punteada marca el objetivo. "}
+            {hasBand && "La zona sombreada marca el rango objetivo."}
           </p>
+          {provisional && (
+            <p className="text-small text-nf-gris-texto">
+              Incluye valores de una consulta en borrador.
+            </p>
+          )}
           {excluded > 0 && (
             <p className="text-small text-nf-gris-texto">
               Se muestran solo las mediciones del último equipo, para no mezclar
@@ -154,7 +194,7 @@ export function EvolutionChart({
                 minTickGap={24}
               />
               <YAxis
-                domain={["auto", "auto"]}
+                domain={yDomain}
                 width={52}
                 tick={{ fill: "var(--color-nf-gris-texto)", fontSize: 12 }}
                 tickFormatter={(value: number) =>
@@ -180,10 +220,14 @@ export function EvolutionChart({
                         stroke={goalColor}
                         strokeWidth={2}
                         strokeDasharray="6 4"
-                        ifOverflow="extendDomain"
+                        ifOverflow="visible"
                         label={{
                           value: `${name} ${text}`,
                           position: "insideTopRight",
+                          dy: -20,
+                          stroke: "var(--color-nf-blanco)",
+                          strokeWidth: 4,
+                          paintOrder: "stroke",
                           fill: goalColor,
                           fontSize: 12,
                         }}
@@ -200,10 +244,14 @@ export function EvolutionChart({
                       fillOpacity={0.4}
                       stroke={goalColor}
                       strokeDasharray="6 4"
-                      ifOverflow="extendDomain"
+                      ifOverflow="visible"
                       label={{
                         value: `${name} ${show(indicator, goal.target_min)} a ${show(indicator, goal.target_max)}`,
                         position: "insideTopRight",
+                        dy: -20,
+                        stroke: "var(--color-nf-blanco)",
+                        strokeWidth: 4,
+                        paintOrder: "stroke",
                         fill: goalColor,
                         fontSize: 12,
                       }}
@@ -223,13 +271,13 @@ export function EvolutionChart({
                   isAnimationActive={false}
                   dot={{
                     symbol: style.symbol,
-                    r: 5,
+                    r: radius,
                     fill: style.color,
                     stroke: style.color,
                   }}
                   activeDot={{
                     symbol: style.symbol,
-                    r: 7,
+                    r: radius + 2,
                     fill: style.color,
                     stroke: style.color,
                   }}

@@ -120,6 +120,12 @@ export function Consultations({
 
   return (
     <div className="space-y-4">
+      {consultaId && !consultation && selected === consultaId && (
+        <p role="alert">
+          No encontramos esa consulta. Elegí otra de la lista o empezá una
+          nueva.
+        </p>
+      )}
       <div className="flex flex-wrap gap-4">
         <Button
           variant="secondary"

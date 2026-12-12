@@ -27,7 +27,7 @@ El script obtiene del CLI la URL y la anon key locales para el contenedor web. P
 
 ```bash
 pnpm db:reset  # recrea la base local y carga datos sintéticos
-pnpm db:test   # ejecuta las pruebas pgTAP en la base local
+pnpm db:test   # ejecuta las pruebas pgTAP (corré pnpm db:reset antes)
 pnpm db:types  # genera packages/types/database.types.ts
 pnpm run down  # detiene el entorno local
 ```
@@ -52,6 +52,8 @@ pnpm test:e2e
 ```
 
 Para Playwright, dejá libre el puerto 5173. La prueba inicia Vite y usa Supabase local, con la base sembrada.
+
+Las pruebas pgTAP y E2E asumen una base recién reseteada: corré `pnpm db:reset` antes de `pnpm db:test` y antes de cada corrida de `pnpm test:e2e`.
 
 `pnpm format` aplica Prettier y `pnpm format:check` verifica el formato.
 

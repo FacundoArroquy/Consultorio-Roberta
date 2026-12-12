@@ -602,6 +602,9 @@ test("muestra tarjetas, tabla y gráficos de un paciente con varias consultas", 
   await expect(weight).toContainText("85,0 kg · 01/09/2026");
   await expect(weight).toContainText("Bajó −5,0 kg · −5,88 %");
   await expect(weight).toContainText("61 días");
+  await expect(weight).toContainText(
+    "Incluye valores de una consulta en borrador.",
+  );
   const fat = summary.locator("section", {
     has: page.getByRole("heading", { name: "Grasa corporal", exact: true }),
   });
@@ -682,6 +685,17 @@ test("muestra tarjetas, tabla y gráficos de un paciente con varias consultas", 
   );
   await expect(page.getByLabel("Peso (kg)", { exact: true })).toHaveValue("82");
   await expect(page.getByLabel("Fecha de consulta")).toHaveValue("01/10/2026");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Secciones del paciente" })
+      .getByRole("link", { name: "Consultas", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await page.goto(
+    `/pacientes/${evolutionPatientId}/consultas/00000000-0000-4000-8000-000000000000`,
+  );
+  await expect(page.getByRole("alert")).toContainText(
+    "No encontramos esa consulta.",
+  );
 });
 
 test("la primera consulta aparece sola en Evolución sin duplicarse", async ({

@@ -83,11 +83,13 @@ function IndicatorCard({
   summary,
   mode,
   goals,
+  provisional,
 }: {
   indicator: EvolutionIndicator;
   summary: EvolutionSummary;
   mode: Mode;
   goals: readonly Goal[];
+  provisional: boolean;
 }) {
   const { initial, latest, reference } = summary;
   if (!latest || !initial) return null;
@@ -110,6 +112,11 @@ function IndicatorCard({
         <span className="block text-small text-nf-gris-texto">
           Último valor válido, al {formatDate(latest.date)}
         </span>
+        {provisional && (
+          <span className="block text-small text-nf-gris-texto">
+            Incluye valores de una consulta en borrador.
+          </span>
+        )}
       </p>
       <dl className="space-y-2 rounded-control bg-nf-sistema p-3">
         <div>
@@ -516,6 +523,11 @@ function EvolutionData({
                     indicator={indicator}
                     summary={summary}
                     mode={mode}
+                    provisional={rows.some(
+                      (row) =>
+                        row.status === "borrador" &&
+                        row.consultation_id === summary.latest?.key,
+                    )}
                     goals={goals.filter(
                       (goal) =>
                         indicator.hasGoal &&

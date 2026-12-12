@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Button, Card, EmptyState } from "@nutrifree/ui";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -16,7 +16,6 @@ import { Home, PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
 import { DietaryAssessment } from "../patients/dietary-assessment";
 import { Consultations } from "../patients/consultations";
-import { Evolution } from "../patients/evolution";
 import { ProfessionalCriteria } from "../patients/professional-criteria";
 import { ClinicalHistory } from "../patients/clinical-history";
 import { EditPatient } from "../patients/edit-patient";
@@ -35,6 +34,12 @@ import {
   VerifyTotp,
 } from "./login";
 import { useAccess } from "./use-access";
+
+const Evolution = lazy(() =>
+  import("../patients/evolution").then((module) => ({
+    default: module.Evolution,
+  })),
+);
 
 const loginPath = "/login";
 
@@ -384,7 +389,12 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Route
                 path="evolucion"
                 element={
-                  <Evolution client={client} organizationId={organization.id} />
+                  <Suspense fallback={<p role="status">Cargando evolución…</p>}>
+                    <Evolution
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
                 }
               />
             )}
