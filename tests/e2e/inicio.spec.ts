@@ -224,10 +224,10 @@ test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
   await globalSearch.getByRole("button", { name: "Buscar" }).click();
   const listing = page.getByRole("table", { name: "Listado de pacientes" });
   await expect(
-    listing.getByRole("link", { name: "Paciente Uno Sintético" }),
+    listing.getByRole("link", { name: "Paciente Uno Sintético", exact: true }),
   ).toBeVisible();
   await expect(
-    listing.getByRole("link", { name: "Paciente Dos Sintético" }),
+    listing.getByRole("link", { name: "Paciente Dos Sintético", exact: true }),
   ).toHaveCount(0);
   await expect(page).toHaveURL(/\/pacientes$/);
 
@@ -240,7 +240,10 @@ test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
     .fill("Paciente Uno Editado");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(
-    page.getByRole("heading", { name: "Paciente Uno Editado Sintético" }),
+    page.getByRole("heading", {
+      name: "Paciente Uno Editado Sintético",
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Volver a Pacientes" }).click();
 
@@ -253,11 +256,17 @@ test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
     .click();
   await expect(page.getByText("Paciente archivado.")).toBeVisible();
   await expect(
-    listing.getByRole("link", { name: "Paciente Uno Editado Sintético" }),
+    listing.getByRole("link", {
+      name: "Paciente Uno Editado Sintético",
+      exact: true,
+    }),
   ).toHaveCount(0);
   await page.getByLabel("Estado", { exact: true }).selectOption("archivado");
   await expect(
-    listing.getByRole("link", { name: "Paciente Uno Editado Sintético" }),
+    listing.getByRole("link", {
+      name: "Paciente Uno Editado Sintético",
+      exact: true,
+    }),
   ).toBeVisible();
   await listing
     .getByRole("button", { name: /Restaurar a Paciente Uno Editado/ })
@@ -265,7 +274,10 @@ test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
   await expect(page.getByText("Paciente restaurado.")).toBeVisible();
   await page.getByLabel("Estado", { exact: true }).selectOption("activo");
   await expect(
-    listing.getByRole("link", { name: "Paciente Uno Editado Sintético" }),
+    listing.getByRole("link", {
+      name: "Paciente Uno Editado Sintético",
+      exact: true,
+    }),
   ).toBeVisible();
 });
 
@@ -295,7 +307,7 @@ test("advierte un posible duplicado y permite abrir la ficha existente", async (
     .getByRole("link", { name: /Abrir la existente de Paciente Dos/ })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Paciente Dos Sintético" }),
+    page.getByRole("heading", { name: "Paciente Dos Sintético", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Paciente creado.")).toHaveCount(0);
 });
