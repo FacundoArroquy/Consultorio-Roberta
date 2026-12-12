@@ -83,6 +83,111 @@ export type Database = {
           },
         ]
       }
+      bioimpedance_assessments: {
+        Row: {
+          archived_at: string | null
+          body_fat_pct: number | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          device_model: string
+          fat_free_mass_kg: number | null
+          fat_mass_kg: number | null
+          id: string
+          measured_on: string
+          measurement_conditions: string | null
+          muscle_mass_kg: number | null
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          skeletal_muscle_pct: number | null
+          updated_at: string | null
+          updated_by: string | null
+          visceral_fat_level: number | null
+          weight_kg: number
+        }
+        Insert: {
+          archived_at?: string | null
+          body_fat_pct?: number | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          device_model: string
+          fat_free_mass_kg?: number | null
+          fat_mass_kg?: number | null
+          id?: string
+          measured_on: string
+          measurement_conditions?: string | null
+          muscle_mass_kg?: number | null
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          skeletal_muscle_pct?: number | null
+          updated_at?: string | null
+          updated_by?: string | null
+          visceral_fat_level?: number | null
+          weight_kg: number
+        }
+        Update: {
+          archived_at?: string | null
+          body_fat_pct?: number | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          device_model?: string
+          fat_free_mass_kg?: number | null
+          fat_mass_kg?: number | null
+          id?: string
+          measured_on?: string
+          measurement_conditions?: string | null
+          muscle_mass_kg?: number | null
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          skeletal_muscle_pct?: number | null
+          updated_at?: string | null
+          updated_by?: string | null
+          visceral_fat_level?: number | null
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bioimpedance_assessments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bioimpedance_assessments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bioimpedance_assessments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "bioimpedance_assessments_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "bioimpedance_assessments_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       body_measurements: {
         Row: {
           age_years_at_measurement: number | null
