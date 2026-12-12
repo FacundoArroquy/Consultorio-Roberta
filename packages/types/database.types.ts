@@ -403,6 +403,9 @@ export type Database = {
           adherence: string | null
           age_years_at_consultation: number | null
           archived_at: string | null
+          carbs_g_day: number | null
+          carbs_g_per_kg: number | null
+          carbs_pct_energy: number | null
           changes: string | null
           clinical_evolution: string | null
           consultation_at: string
@@ -410,8 +413,14 @@ export type Database = {
           created_at: string
           created_by: string
           difficulties: string | null
+          energy_kcal_day: number | null
+          fat_g_day: number | null
+          fat_g_per_kg: number | null
+          fat_pct_energy: number | null
+          fiber_g_day: number | null
           finalized_at: string | null
           finalized_by: string | null
+          hydration: string | null
           id: string
           indications: string | null
           next_control_on: string | null
@@ -419,7 +428,12 @@ export type Database = {
           organization_id: string
           patient_id: string
           professional_id: string
+          protein_g_day: number | null
+          protein_g_per_kg: number | null
+          protein_pct_energy: number | null
           reason: string | null
+          reference_weight_kg: number | null
+          requirements_notes: string | null
           status: string
           symptoms: string | null
           updated_at: string | null
@@ -429,6 +443,9 @@ export type Database = {
           adherence?: string | null
           age_years_at_consultation?: number | null
           archived_at?: string | null
+          carbs_g_day?: number | null
+          carbs_g_per_kg?: number | null
+          carbs_pct_energy?: number | null
           changes?: string | null
           clinical_evolution?: string | null
           consultation_at: string
@@ -436,8 +453,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           difficulties?: string | null
+          energy_kcal_day?: number | null
+          fat_g_day?: number | null
+          fat_g_per_kg?: number | null
+          fat_pct_energy?: number | null
+          fiber_g_day?: number | null
           finalized_at?: string | null
           finalized_by?: string | null
+          hydration?: string | null
           id?: string
           indications?: string | null
           next_control_on?: string | null
@@ -445,7 +468,12 @@ export type Database = {
           organization_id: string
           patient_id: string
           professional_id?: string
+          protein_g_day?: number | null
+          protein_g_per_kg?: number | null
+          protein_pct_energy?: number | null
           reason?: string | null
+          reference_weight_kg?: number | null
+          requirements_notes?: string | null
           status?: string
           symptoms?: string | null
           updated_at?: string | null
@@ -455,6 +483,9 @@ export type Database = {
           adherence?: string | null
           age_years_at_consultation?: number | null
           archived_at?: string | null
+          carbs_g_day?: number | null
+          carbs_g_per_kg?: number | null
+          carbs_pct_energy?: number | null
           changes?: string | null
           clinical_evolution?: string | null
           consultation_at?: string
@@ -462,8 +493,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           difficulties?: string | null
+          energy_kcal_day?: number | null
+          fat_g_day?: number | null
+          fat_g_per_kg?: number | null
+          fat_pct_energy?: number | null
+          fiber_g_day?: number | null
           finalized_at?: string | null
           finalized_by?: string | null
+          hydration?: string | null
           id?: string
           indications?: string | null
           next_control_on?: string | null
@@ -471,7 +508,12 @@ export type Database = {
           organization_id?: string
           patient_id?: string
           professional_id?: string
+          protein_g_day?: number | null
+          protein_g_per_kg?: number | null
+          protein_pct_energy?: number | null
           reason?: string | null
+          reference_weight_kg?: number | null
+          requirements_notes?: string | null
           status?: string
           symptoms?: string | null
           updated_at?: string | null

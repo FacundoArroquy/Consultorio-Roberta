@@ -20,6 +20,7 @@ import {
 } from "./clinical-text-form";
 
 import { Omron } from "./omron";
+import { Requirements } from "./requirements";
 import { localNumeric, readNumeric } from "./clinical-number";
 
 const consultationTypes = {
@@ -278,6 +279,14 @@ export function Consultations({
           date={consultation.consultation_at}
           weight={body?.weight_kg}
           readOnly={consultation.status === "finalizada"}
+        />
+      )}
+      {consultation && (
+        <Requirements
+          key={consultation.id}
+          client={client}
+          consultation={consultation}
+          suggestedWeight={body?.weight_kg}
         />
       )}
       {consultation && (
