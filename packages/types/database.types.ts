@@ -92,11 +92,16 @@ export type Database = {
           expectations: string | null
           family_work_context: string | null
           id: string
+          nutritional_diagnosis: string | null
+          observations: string | null
           organization_id: string
           patient_goal: string | null
           patient_id: string
+          priorities: string | null
+          professional_objectives: string | null
           referral: string | null
           sex: string | null
+          strategy: string | null
           updated_at: string | null
           updated_by: string | null
         }
@@ -108,11 +113,16 @@ export type Database = {
           expectations?: string | null
           family_work_context?: string | null
           id?: string
+          nutritional_diagnosis?: string | null
+          observations?: string | null
           organization_id: string
           patient_goal?: string | null
           patient_id: string
+          priorities?: string | null
+          professional_objectives?: string | null
           referral?: string | null
           sex?: string | null
+          strategy?: string | null
           updated_at?: string | null
           updated_by?: string | null
         }
@@ -124,11 +134,16 @@ export type Database = {
           expectations?: string | null
           family_work_context?: string | null
           id?: string
+          nutritional_diagnosis?: string | null
+          observations?: string | null
           organization_id?: string
           patient_goal?: string | null
           patient_id?: string
+          priorities?: string | null
+          professional_objectives?: string | null
           referral?: string | null
           sex?: string | null
+          strategy?: string | null
           updated_at?: string | null
           updated_by?: string | null
         }

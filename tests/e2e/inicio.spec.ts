@@ -210,6 +210,51 @@ test("crea un paciente sin DNI, con confirmación y protección de cambios", asy
     page.getByRole("heading", { name: "Caso Sintético" }),
   ).toBeVisible();
   await expect(page.getByText("Paciente creado.")).toBeVisible();
+
+  await page
+    .getByLabel("Motivo de consulta", { exact: true })
+    .fill("Motivo de prueba");
+  await page.getByRole("button", { name: "Guardar motivo" }).click();
+  await expect(page.getByText("Sección guardada.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Anamnesis" }).click();
+  await page.getByLabel("Desayuno", { exact: true }).fill("Desayuno sintético");
+  await page.getByRole("button", { name: "Guardar anamnesis" }).click();
+  await expect(page.getByText("Sección guardada.")).toBeVisible();
+  const assessment = page
+    .locator("details")
+    .filter({ hasText: "Desayuno sintético" });
+  await assessment.locator("summary").click();
+  await expect(assessment.getByText("Desayuno sintético")).toBeVisible();
+
+  await page.getByRole("link", { name: "Criterio profesional" }).click();
+  await page.getByLabel("Diagnóstico nutricional").fill("Criterio sintético");
+  await page
+    .getByRole("button", { name: "Guardar criterio profesional" })
+    .click();
+  await expect(page.getByText("Sección guardada.")).toBeVisible();
+  const criteriaUrl = page.url();
+  await page.getByRole("link", { name: "Ficha", exact: true }).click();
+  await expect(
+    page.getByLabel("Motivo de consulta", { exact: true }),
+  ).toHaveValue("Motivo de prueba");
+
+  await page.getByRole("link", { name: "Cambiar paciente" }).click();
+  await page.getByRole("button", { name: /Archivar a Caso Sintético/ }).click();
+  await page
+    .getByRole("dialog", { name: /¿Archivar a/ })
+    .getByRole("button", { name: "Archivar paciente" })
+    .click();
+  await expect(page.getByText("Paciente archivado.")).toBeVisible();
+  await page.getByLabel("Estado", { exact: true }).selectOption("archivado");
+  await page
+    .getByRole("button", { name: /Restaurar a Caso Sintético/ })
+    .click();
+  await expect(page.getByText("Paciente restaurado.")).toBeVisible();
+  await page.goto(criteriaUrl);
+  await expect(page.getByLabel("Diagnóstico nutricional")).toHaveValue(
+    "Criterio sintético",
+  );
 });
 test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
   const password = process.env.E2E_PASSWORD;
