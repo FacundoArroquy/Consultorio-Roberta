@@ -398,6 +398,106 @@ export type Database = {
         }
         Relationships: []
       }
+      medications: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          dose: string | null
+          ended_on: string | null
+          frequency: string | null
+          id: string
+          indication: string | null
+          name: string
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          replaces_id: string | null
+          started_on: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          ended_on?: string | null
+          frequency?: string | null
+          id?: string
+          indication?: string | null
+          name: string
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          replaces_id?: string | null
+          started_on?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          ended_on?: string | null
+          frequency?: string | null
+          id?: string
+          indication?: string | null
+          name?: string
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          replaces_id?: string | null
+          started_on?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medications_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medications_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "medications_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "medications_organization_id_patient_id_replaces_id_fkey"
+            columns: ["organization_id", "patient_id", "replaces_id"]
+            isOneToOne: false
+            referencedRelation: "medications"
+            referencedColumns: ["organization_id", "patient_id", "id"]
+          },
+          {
+            foreignKeyName: "medications_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
           archived_at: string | null
@@ -866,6 +966,106 @@ export type Database = {
           },
         ]
       }
+      supplements: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          dose: string | null
+          ended_on: string | null
+          frequency: string | null
+          id: string
+          indication: string | null
+          name: string
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          replaces_id: string | null
+          started_on: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          ended_on?: string | null
+          frequency?: string | null
+          id?: string
+          indication?: string | null
+          name: string
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          replaces_id?: string | null
+          started_on?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          ended_on?: string | null
+          frequency?: string | null
+          id?: string
+          indication?: string | null
+          name?: string
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          replaces_id?: string | null
+          started_on?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplements_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "supplements_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "supplements_organization_id_patient_id_replaces_id_fkey"
+            columns: ["organization_id", "patient_id", "replaces_id"]
+            isOneToOne: false
+            referencedRelation: "supplements"
+            referencedColumns: ["organization_id", "patient_id", "id"]
+          },
+          {
+            foreignKeyName: "supplements_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       v_patient_list: {
@@ -924,6 +1124,17 @@ export type Database = {
           p_expected_archived_at?: string
           p_organization_id: string
           p_patient_id: string
+        }
+        Returns: string
+      }
+      cerrar_tratamiento: {
+        Args: {
+          p_ended_on: string
+          p_organization_id: string
+          p_patient_id: string
+          p_record_id: string
+          p_replacement?: Json
+          p_table: string
         }
         Returns: string
       }

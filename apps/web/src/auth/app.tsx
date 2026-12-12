@@ -19,6 +19,7 @@ import { EditPatient } from "../patients/edit-patient";
 import { PatientContext } from "../patients/patient-context";
 import { PatientList } from "../patients/patient-list";
 import { NewPatient } from "../patients/new-patient";
+import { Treatments } from "../patients/treatments";
 import { PatientSummary } from "../patients/patient-summary";
 import { updatePasswordPath } from "./client";
 import type { AuthClient } from "./client";
@@ -333,6 +334,17 @@ function SessionRoutes({ client }: { client: AuthClient }) {
                 </>
               }
             />
+            {organization.role !== "administrativo" && (
+              <Route
+                path="ficha/tratamientos"
+                element={
+                  <Treatments
+                    client={client}
+                    organizationId={organization.id}
+                  />
+                }
+              />
+            )}
           </Route>
           {availableSections(organization.role)
             .filter((entry) => entry.path !== "/pacientes")
