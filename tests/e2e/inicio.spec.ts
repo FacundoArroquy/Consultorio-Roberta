@@ -211,6 +211,95 @@ test("crea un paciente sin DNI, con confirmación y protección de cambios", asy
   ).toBeVisible();
   await expect(page.getByText("Paciente creado.")).toBeVisible();
 });
+test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+
+  await page.goto("/pacientes");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await page.getByRole("button", { name: "Buscar pacientes" }).click();
+  const globalSearch = page.getByRole("dialog", { name: "Buscar pacientes" });
+  await globalSearch.getByLabel(/Nombre, apellido o DNI/).fill("Paciente Uno");
+  await globalSearch.getByRole("button", { name: "Buscar" }).click();
+  const listing = page.getByRole("table", { name: "Listado de pacientes" });
+  await expect(
+    listing.getByRole("link", { name: "Paciente Uno Sintético" }),
+  ).toBeVisible();
+  await expect(
+    listing.getByRole("link", { name: "Paciente Dos Sintético" }),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/pacientes$/);
+
+  await listing.getByRole("link", { name: /Editar a Paciente Uno/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Editar datos administrativos" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Nombre (obligatorio)", { exact: true })
+    .fill("Paciente Uno Editado");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Paciente Uno Editado Sintético" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Volver a Pacientes" }).click();
+
+  await listing
+    .getByRole("button", { name: /Archivar a Paciente Uno Editado/ })
+    .click();
+  await page
+    .getByRole("dialog", { name: /¿Archivar a/ })
+    .getByRole("button", { name: "Archivar paciente" })
+    .click();
+  await expect(page.getByText("Paciente archivado.")).toBeVisible();
+  await expect(
+    listing.getByRole("link", { name: "Paciente Uno Editado Sintético" }),
+  ).toHaveCount(0);
+  await page.getByLabel("Estado", { exact: true }).selectOption("archivado");
+  await expect(
+    listing.getByRole("link", { name: "Paciente Uno Editado Sintético" }),
+  ).toBeVisible();
+  await listing
+    .getByRole("button", { name: /Restaurar a Paciente Uno Editado/ })
+    .click();
+  await expect(page.getByText("Paciente restaurado.")).toBeVisible();
+  await page.getByLabel("Estado", { exact: true }).selectOption("activo");
+  await expect(
+    listing.getByRole("link", { name: "Paciente Uno Editado Sintético" }),
+  ).toBeVisible();
+});
+
+test("advierte un posible duplicado y permite abrir la ficha existente", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+
+  await page.goto("/pacientes/nuevo");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await page
+    .getByLabel("Nombre (obligatorio)", { exact: true })
+    .fill("Paciente Dos");
+  await page.getByLabel("Apellido").fill("Sintético");
+  await page.getByLabel("Fecha de nacimiento").fill("12/12/2008");
+  await page.getByRole("button", { name: "Guardar y abrir ficha" }).click();
+  const duplicate = page.getByRole("dialog", {
+    name: "Puede que ya exista este paciente",
+  });
+  await expect(duplicate).toBeVisible();
+  await expect(
+    duplicate.getByRole("button", { name: "Es otra persona, continuar" }),
+  ).toBeVisible();
+  await duplicate
+    .getByRole("link", { name: /Abrir la existente de Paciente Dos/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Paciente Dos Sintético" }),
+  ).toBeVisible();
+  await expect(page.getByText("Paciente creado.")).toHaveCount(0);
+});
+
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   page,
   request,

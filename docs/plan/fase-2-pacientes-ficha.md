@@ -8,7 +8,7 @@
 
 ## T2.2 — Listado de pacientes
 - Búsqueda por nombre/apellido/DNI, filtro por estado y profesional, paginación.
-- Columnas SISTEMA: edad, primera/última consulta, próximo turno (vista SQL).
+- Columnas SISTEMA: edad, primera/última consulta, próximo turno (vista SQL). Las fechas permanecen vacías hasta conectar consultas en T3.2 y agenda en T8.1.
 - Acciones: abrir ficha, editar administrativos, archivar (sin borrar historia).
 - Aviso de **posibles duplicados** (nombre+fecha nacimiento / DNI) sin fusionar.
 - **Acepta:** archivar oculta del listado activo pero conserva todo.

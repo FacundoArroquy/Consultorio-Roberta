@@ -3,6 +3,7 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Input,
   formatDate,
   toLocalDate,
   LogoPlaceholder,
@@ -123,6 +124,7 @@ export function PrivateLayout({
   memberships,
   onSelectOrganization,
   onSignOut,
+  onPatientSearch,
 }: {
   fullName: string;
   roleLabel: string;
@@ -130,6 +132,7 @@ export function PrivateLayout({
   memberships: Organization[];
   onSelectOrganization: (id: string) => void;
   onSignOut: () => void;
+  onPatientSearch: (term: string) => void;
 }) {
   const location = useLocation();
   const [openPanel, setOpenPanel] = useState<
@@ -142,13 +145,15 @@ export function PrivateLayout({
   const title =
     location.pathname === "/pacientes/nuevo"
       ? "Nuevo paciente"
-      : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
-        ? "Ficha administrativa"
-        : location.pathname === "/salir"
-          ? "Cerrar sesión"
-          : section?.path === startSection.path
-            ? "Consultorio NutriFree"
-            : (section?.title ?? "Página no disponible");
+      : /^\/pacientes\/[^/]+\/editar\/?$/.test(location.pathname)
+        ? "Editar datos administrativos"
+        : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
+          ? "Ficha administrativa"
+          : location.pathname === "/salir"
+            ? "Cerrar sesión"
+            : section?.path === startSection.path
+              ? "Consultorio NutriFree"
+              : (section?.title ?? "Página no disponible");
   const showResources = organization.role !== "administrativo";
 
   useEffect(() => {
@@ -306,16 +311,29 @@ export function PrivateLayout({
         open={openPanel === "search"}
         onClose={closePanel}
       >
-        <p className="text-nf-gris-texto">
-          La búsqueda estará disponible junto con el listado de pacientes.
-        </p>
-        <Link
-          to="/pacientes"
-          className="mt-3 inline-flex min-h-touch items-center font-bold"
-          onClick={closePanel}
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const term = String(
+              new FormData(event.currentTarget).get("term") ?? "",
+            ).trim();
+            if (term.length < 2) return;
+            onPatientSearch(term);
+            closePanel();
+          }}
         >
-          Ir a Pacientes
-        </Link>
+          <Input
+            label="Nombre, apellido o DNI"
+            name="term"
+            type="search"
+            required
+            minLength={2}
+            maxLength={160}
+            autoComplete="off"
+          />
+          <Button type="submit">Buscar</Button>
+        </form>
       </Dialog>
 
       <Dialog
