@@ -338,6 +338,39 @@ test("mantiene el contexto del paciente y muestra el mismo estado para una ficha
     page.getByRole("heading", { name: "No encontramos este paciente" }),
   ).toBeVisible();
 });
+test("guarda antecedentes y un cambio de dosis con historial", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+  await page.goto("/pacientes/e4fa956e-df74-4fbf-b1ec-4dad42d5b002/ficha");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await page
+    .getByLabel("Motivo de consulta", { exact: true })
+    .fill("Motivo sintético de prueba");
+  await page.getByRole("button", { name: "Guardar motivo" }).click();
+  await expect(page.getByText("Sección guardada.")).toBeVisible();
+  await page.getByRole("link", { name: "Medicación y suplementos" }).click();
+  await page
+    .getByLabel("Nombre (obligatorio)", { exact: true })
+    .fill("Medicación sintética");
+  await page.getByLabel("Dosis", { exact: true }).fill("Dosis anterior");
+  await page.getByLabel("Fecha de inicio").fill("01/01/2026");
+  await page.getByRole("button", { name: "Guardar registro" }).click();
+  const current = page.getByRole("table", { name: "Medicación · Vigente" });
+  await expect(current.getByText("Dosis anterior")).toBeVisible();
+  await current.getByRole("button", { name: "Cambiar dosis" }).click();
+  await page.getByLabel("Dosis", { exact: true }).fill("Dosis nueva");
+  await page.getByLabel("Fecha de cierre").fill("01/02/2026");
+  await page.getByRole("button", { name: "Guardar registro" }).click();
+  await expect(current.getByText("Dosis nueva")).toBeVisible();
+  await expect(
+    page
+      .getByRole("table", { name: "Medicación · Historial" })
+      .getByText("Dosis anterior"),
+  ).toBeVisible();
+});
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   page,
   request,

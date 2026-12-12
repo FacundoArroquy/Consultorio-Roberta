@@ -147,13 +147,15 @@ export function PrivateLayout({
       ? "Nuevo paciente"
       : /^\/pacientes\/[^/]+\/editar\/?$/.test(location.pathname)
         ? "Editar datos administrativos"
-        : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
-          ? "Ficha administrativa"
-          : location.pathname === "/salir"
-            ? "Cerrar sesión"
-            : section?.path === startSection.path
-              ? "Consultorio NutriFree"
-              : (section?.title ?? "Página no disponible");
+        : location.pathname.endsWith("/ficha/tratamientos")
+          ? "Medicación y suplementos"
+          : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
+            ? "Ficha administrativa"
+            : location.pathname === "/salir"
+              ? "Cerrar sesión"
+              : section?.path === startSection.path
+                ? "Consultorio NutriFree"
+                : (section?.title ?? "Página no disponible");
   const showResources = organization.role !== "administrativo";
 
   useEffect(() => {

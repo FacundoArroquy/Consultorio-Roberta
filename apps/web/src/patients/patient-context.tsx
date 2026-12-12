@@ -164,6 +164,13 @@ function PatientFrame({
             >
               Ficha
             </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/ficha/tratamientos`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Medicación y suplementos
+            </NavLink>
           </nav>
         )}
       </section>
