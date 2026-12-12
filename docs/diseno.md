@@ -122,7 +122,7 @@ Espaciado en escala de 4 px (4, 8, 12, 16, 24, 32, 48). Radio: 8 px controles, 1
 - Logo arriba; usuaria + "Cerrar sesión" abajo.
 
 ### 4.2 Encabezado de app
-- Barra superior con **buscador de pacientes** (atajo `/`), título de pantalla y menú de usuaria. El diálogo enlaza a Pacientes hasta que T2.2 habilite la búsqueda sobre el listado.
+- Barra superior con **buscador de pacientes** (atajo `/`), título de pantalla y menú de usuaria. El diálogo busca en el listado de Pacientes. El término se conserva en memoria durante la sesión y no se incluye en la URL.
 
 ### 4.3 Encabezado de paciente
 - Fijo (sticky) en todas las rutas `/pacientes/:id/*`, fondo blanco con borde inferior `nf-linea`.

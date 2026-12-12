@@ -24,14 +24,13 @@ export function PatientSummary({
 }) {
   const { patientId } = useParams();
   const state: unknown = useLocation().state;
-  const [showToast, setShowToast] = useState(
-    Boolean(
-      state &&
-      typeof state === "object" &&
-      "created" in state &&
-      state.created === true,
-    ),
-  );
+  const [toast, setToast] = useState(() => {
+    if (!state || typeof state !== "object") return "";
+    if ("created" in state && state.created === true) return "Paciente creado.";
+    if ("updated" in state && state.updated === true)
+      return "Datos actualizados.";
+    return "";
+  });
   const [result, setResult] = useState<LoadState>({ kind: "loading" });
 
   useEffect(() => {
@@ -95,10 +94,10 @@ export function PatientSummary({
           Volver a Pacientes
         </Link>
       </Card>
-      {showToast && (
+      {toast && (
         <Toast
-          message={{ kind: "success", text: "Paciente creado." }}
-          onDismiss={() => setShowToast(false)}
+          message={{ kind: "success", text: toast }}
+          onDismiss={() => setToast("")}
         />
       )}
     </>

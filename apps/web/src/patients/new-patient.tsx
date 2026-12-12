@@ -1,9 +1,17 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { TablesInsert } from "@nutrifree/types";
+import type {
+  Database,
+  Tables,
+  TablesInsert,
+  TablesUpdate,
+} from "@nutrifree/types";
 import {
   ageOnDate,
   Button,
   Card,
+  Dialog,
+  formatDate,
   Input,
   Select,
   toLocalDate,
@@ -54,18 +62,27 @@ type Professional = { id: string; name: string };
 type Professionals =
   { kind: "loading" | "error" } | { kind: "ready"; values: Professional[] };
 
+type Match =
+  Database["public"]["Functions"]["buscar_duplicados_paciente"]["Returns"][number];
+
 export function NewPatient({
   client,
   organizationId,
   userId,
   selfAssignment,
+  existing,
 }: {
   client: AuthClient;
   organizationId: string;
   userId: string;
   selfAssignment: boolean;
+  existing?: Tables<"patients"> & { professionalName: string | null };
 }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [duplicates, setDuplicates] = useState<Match[]>([]);
+  const duplicateDecision = useRef<((decision: boolean) => void) | null>(null);
+  useEffect(() => () => duplicateDecision.current?.(false), []);
   const [professionals, setProfessionals] = useState<Professionals>({
     kind: "loading",
   });
@@ -86,19 +103,22 @@ export function NewPatient({
     resolver: zodResolver(patientSchema(today)),
     mode: "onBlur",
     defaultValues: {
-      first_name: "",
-      last_name: "",
-      birth_date: "",
-      national_id: "",
-      phone: "",
-      email: "",
-      city: "",
-      address: "",
-      occupation: "",
-      health_insurance: "",
-      emergency_contact: "",
-      responsible_professional_id: "",
-      status: "activo",
+      first_name: existing?.first_name ?? "",
+      last_name: existing?.last_name ?? "",
+      birth_date: existing ? formatDate(existing.birth_date) : "",
+      national_id: existing?.national_id ?? "",
+      phone: existing?.phone ?? "",
+      email: existing?.email ?? "",
+      city: existing?.city ?? "",
+      address: existing?.address ?? "",
+      occupation: existing?.occupation ?? "",
+      health_insurance: existing?.health_insurance ?? "",
+      emergency_contact: existing?.emergency_contact ?? "",
+      responsible_professional_id: existing?.responsible_professional_id ?? "",
+      status:
+        existing && Object.hasOwn(patientStatuses, existing.status)
+          ? (existing.status as PatientFormValues["status"])
+          : "activo",
     },
   });
 
@@ -110,6 +130,7 @@ export function NewPatient({
   const age = ageOnDate(birthDateToIso(birthDate), today);
 
   useEffect(() => {
+    if (existing) return;
     const controller = new AbortController();
     void (async () => {
       let query = client
@@ -144,13 +165,77 @@ export function NewPatient({
       if (!controller.signal.aborted) setProfessionals({ kind: "error" });
     });
     return () => controller.abort();
-  }, [client, organizationId, userId, selfAssignment, loadAttempt, resetField]);
+  }, [
+    client,
+    organizationId,
+    userId,
+    selfAssignment,
+    loadAttempt,
+    resetField,
+    existing,
+  ]);
+
+  function decideDuplicate(continueSaving: boolean) {
+    duplicateDecision.current?.(continueSaving);
+    duplicateDecision.current = null;
+    setDuplicates([]);
+  }
 
   async function save(values: PatientDraft): Promise<string | null> {
     if (pending.current || saved.current) return null;
     pending.current = true;
     setSaveError("");
     try {
+      const { data: matches, error: lookupError } = await client.rpc(
+        "buscar_duplicados_paciente",
+        {
+          p_organization_id: organizationId,
+          p_first_name: values.first_name,
+          p_last_name: values.last_name,
+          p_birth_date: values.birth_date,
+          ...(values.national_id ? { p_national_id: values.national_id } : {}),
+          ...(existing
+            ? { p_patient_id: existing.id }
+            : requestId.current
+              ? { p_patient_id: requestId.current }
+              : {}),
+        },
+      );
+      if (lookupError) throw lookupError;
+      if (
+        matches.length &&
+        !(await new Promise<boolean>((resolve) => {
+          duplicateDecision.current = resolve;
+          setDuplicates(matches);
+        }))
+      )
+        return null;
+
+      if (existing) {
+        // La reasignación se maneja por separado. El formulario conserva al responsable.
+        const editable: TablesUpdate<"patients"> = { ...values };
+        delete editable.responsible_professional_id;
+        const { data, error } = await client
+          .from("patients")
+          .update({
+            ...editable,
+            status:
+              existing.status === "archivado" ? "archivado" : editable.status,
+          })
+          .eq("id", existing.id)
+          .eq("organization_id", organizationId)
+          .select("id")
+          .maybeSingle();
+        if (error || !data) throw error ?? new Error("Paciente no disponible");
+        saved.current = true;
+        void queryClient.invalidateQueries({
+          queryKey: ["patients", organizationId],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["patient-edit", organizationId, existing.id],
+        });
+        return data.id;
+      }
       const id = (requestId.current ??= window.crypto.randomUUID());
       const payload: TablesInsert<"patients"> = {
         ...values,
@@ -176,10 +261,13 @@ export function NewPatient({
         }
       }
       saved.current = true;
+      void queryClient.invalidateQueries({
+        queryKey: ["patients", organizationId],
+      });
       return id;
     } catch {
       setSaveError(
-        "No pudimos confirmar el alta. Revisá tu conexión y probá de nuevo.",
+        "No pudimos guardar el paciente. Revisá los datos y probá de nuevo.",
       );
       return null;
     } finally {
@@ -210,7 +298,7 @@ export function NewPatient({
               if (id)
                 await navigate(`/pacientes/${id}/ficha`, {
                   replace: true,
-                  state: { created: true },
+                  state: { created: !existing, updated: !!existing },
                 });
             })(event)
           }
@@ -296,21 +384,32 @@ export function NewPatient({
             </fieldset>
             <fieldset className="grid gap-4 sm:grid-cols-2">
               <legend className="mb-3 text-h2 font-bold">Atención</legend>
-              <Select
-                id="patient-responsible_professional_id"
-                label={labels.responsible_professional_id}
-                required
-                disabled={!options.length}
-                error={errors.responsible_professional_id?.message}
-                {...register("responsible_professional_id")}
-              >
-                <option value="">Elegí una opción</option>
-                {options.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
+              {existing ? (
+                <div>
+                  <p className="text-small">Profesional responsable</p>
+                  <p className="mt-1">{existing.professionalName ?? "—"}</p>
+                  <input
+                    type="hidden"
+                    {...register("responsible_professional_id")}
+                  />
+                </div>
+              ) : (
+                <Select
+                  id="patient-responsible_professional_id"
+                  label={labels.responsible_professional_id}
+                  required
+                  disabled={!options.length}
+                  error={errors.responsible_professional_id?.message}
+                  {...register("responsible_professional_id")}
+                >
+                  <option value="">Elegí una opción</option>
+                  {options.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </Select>
+              )}
               <Select
                 id="patient-status"
                 label={labels.status}
@@ -327,10 +426,10 @@ export function NewPatient({
             </fieldset>
           </fieldset>
 
-          {professionals.kind === "loading" && (
+          {!existing && professionals.kind === "loading" && (
             <p role="status">Cargando profesionales…</p>
           )}
-          {professionals.kind === "error" && (
+          {!existing && professionals.kind === "error" && (
             <div className="space-y-2">
               <p role="alert" className="text-estado-error">
                 No se pudieron cargar los profesionales.
@@ -346,7 +445,7 @@ export function NewPatient({
               </Button>
             </div>
           )}
-          {professionals.kind === "ready" && !options.length && (
+          {!existing && professionals.kind === "ready" && !options.length && (
             <p role="status">
               No hay profesionales activos para asignar en esta organización.
             </p>
@@ -359,13 +458,57 @@ export function NewPatient({
             >
               Cancelar
             </Link>
-            <Button type="submit" disabled={!options.length || isSubmitting}>
-              {isSubmitting ? "Guardando…" : "Guardar y abrir ficha"}
+            <Button
+              type="submit"
+              disabled={(!existing && !options.length) || isSubmitting}
+            >
+              {isSubmitting
+                ? "Guardando…"
+                : existing
+                  ? "Guardar cambios"
+                  : "Guardar y abrir ficha"}
             </Button>
           </div>
         </form>
       </Card>
       <UnsavedChangesDialog blocker={blocker} onSave={saveBeforeLeaving} />
+      <Dialog
+        title="Puede que ya exista este paciente"
+        open={duplicates.length > 0}
+        description="Revisá las fichas que coinciden antes de guardar."
+        onClose={() => decideDuplicate(false)}
+      >
+        <ul className="mb-4 space-y-2">
+          {duplicates.map((match) => (
+            <li
+              key={match.id}
+              className="rounded-control border border-nf-linea p-3"
+            >
+              <p className="font-bold">
+                {match.first_name} {match.last_name}
+              </p>
+              <p>{formatDate(match.birth_date)}</p>
+              <Link
+                to={`/pacientes/${match.id}/ficha`}
+                onClick={() => {
+                  saved.current = true;
+                  decideDuplicate(false);
+                  if (blocker.state === "blocked") blocker.reset();
+                }}
+              >
+                Abrir la existente
+                <span className="sr-only">
+                  {" "}
+                  de {match.first_name} {match.last_name}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Button onClick={() => decideDuplicate(true)}>
+          Es otra persona, continuar
+        </Button>
+      </Dialog>
     </>
   );
 }

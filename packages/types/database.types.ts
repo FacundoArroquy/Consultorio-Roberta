@@ -74,6 +74,13 @@ export type Database = {
             referencedRelation: "patients"
             referencedColumns: ["organization_id", "id"]
           },
+          {
+            foreignKeyName: "audit_logs_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
         ]
       }
       legacy_consultations: {
@@ -424,6 +431,13 @@ export type Database = {
             referencedColumns: ["organization_id", "id"]
           },
           {
+            foreignKeyName: "patient_assignments_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
             foreignKeyName: "patient_assignments_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -599,10 +613,93 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      v_patient_list: {
+        Row: {
+          age_years: number | null
+          archived_at: string | null
+          first_consultation_on: string | null
+          first_name: string | null
+          id: string | null
+          last_consultation_on: string | null
+          last_name: string | null
+          next_appointment_at: string | null
+          organization_id: string | null
+          responsible_name: string | null
+          responsible_professional_id: string | null
+          status: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patients_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patients_responsible_professional_id_fkey"
+            columns: ["responsible_professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      buscar_duplicados_paciente: {
+        Args: {
+          p_birth_date: string
+          p_first_name: string
+          p_last_name: string
+          p_national_id?: string
+          p_organization_id: string
+          p_patient_id?: string
+        }
+        Returns: {
+          birth_date: string
+          first_name: string
+          id: string
+          last_name: string
+        }[]
+      }
+      cambiar_archivo_paciente: {
+        Args: {
+          p_archive: boolean
+          p_expected_archived_at?: string
+          p_organization_id: string
+          p_patient_id: string
+        }
+        Returns: string
+      }
+      listar_pacientes: {
+        Args: {
+          p_organization_id: string
+          p_professional_id?: string
+          p_search?: string
+          p_status?: string
+        }
+        Returns: {
+          age_years: number | null
+          archived_at: string | null
+          first_consultation_on: string | null
+          first_name: string | null
+          id: string | null
+          last_consultation_on: string | null
+          last_name: string | null
+          next_appointment_at: string | null
+          organization_id: string | null
+          responsible_name: string | null
+          responsible_professional_id: string | null
+          status: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "v_patient_list"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
       [_ in never]: never
