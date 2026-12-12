@@ -148,8 +148,8 @@ export function PrivateLayout({
       : /^\/pacientes\/[^/]+\/editar\/?$/.test(location.pathname)
         ? "Editar datos administrativos"
         : location.pathname.endsWith("/evolucion")
-          ? "Objetivos clínicos"
-          : location.pathname.endsWith("/consultas")
+          ? "Evolución"
+          : /\/consultas(?:\/[^/]+)?\/?$/.test(location.pathname)
             ? "Consultas"
             : location.pathname.endsWith("/ficha/criterio")
               ? "Criterio profesional"

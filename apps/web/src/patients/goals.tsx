@@ -43,24 +43,20 @@ function predefined(indicator: string) {
     : undefined;
 }
 
-export function Goals({
-  client,
+export const goalsKey = (organizationId: string, patientId: string) => [
+  "clinical-goals",
   organizationId,
-}: {
-  client: AuthClient;
-  organizationId: string;
-}) {
-  const { patientId = "" } = useParams();
-  const cache = useQueryClient();
-  const queryKey = ["clinical-goals", organizationId, patientId];
+  patientId,
+];
+
+export function useGoalsData(
+  client: AuthClient,
+  organizationId: string,
+  patientId: string,
+) {
   const identity = { organization_id: organizationId, patient_id: patientId };
-  const [editing, setEditing] = useState<string>();
-  const [kind, setKind] = useState("cuantitativo");
-  const [indicator, setIndicator] = useState("peso");
-  const [range, setRange] = useState(false);
-  const [archiveError, setArchiveError] = useState(false);
-  const query = useQuery({
-    queryKey,
+  return useQuery({
+    queryKey: goalsKey(organizationId, patientId),
     queryFn: async ({ signal }) => {
       const [goals, progress, consultations] = await Promise.all([
         client
@@ -92,6 +88,25 @@ export function Goals({
       };
     },
   });
+}
+
+export function Goals({
+  client,
+  organizationId,
+}: {
+  client: AuthClient;
+  organizationId: string;
+}) {
+  const { patientId = "" } = useParams();
+  const cache = useQueryClient();
+  const queryKey = goalsKey(organizationId, patientId);
+  const identity = { organization_id: organizationId, patient_id: patientId };
+  const [editing, setEditing] = useState<string>();
+  const [kind, setKind] = useState("cuantitativo");
+  const [indicator, setIndicator] = useState("peso");
+  const [range, setRange] = useState(false);
+  const [archiveError, setArchiveError] = useState(false);
+  const query = useGoalsData(client, organizationId, patientId);
   if (query.isPending) return <p role="status">Cargando objetivos…</p>;
   if (!query.data) return <p role="alert">No pudimos cargar los objetivos.</p>;
   const goal = query.data.goals.find(({ id }) => id === editing);

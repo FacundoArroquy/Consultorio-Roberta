@@ -2,12 +2,16 @@
 
 Sistema de gestión para el consultorio de nutrición de Roberta: registro de pacientes y consultas, generación de resumen de historial, landing pública de servicios y login. Ver reglas globales y de mock/Supabase en el CLAUDE.md del directorio padre.
 
-## Flujo de trabajo con agentes (CEO / coding / QA)
+## Flujo de trabajo (modo rápido)
 
-- El agente `ceo` (`.claude/agents/ceo.md`) es quien planifica y coordina el trabajo técnico. Delega la implementación al agente `coding` y la validación al agente `qa`.
-- Todo trabajo arranca desde la base actualizada de `main` (`git pull` antes de crear la rama de feature).
-- Ningún agente hace merge ni push directo a `main`. La rama `main` tiene branch protection real en GitHub (requiere Pull Request) — no es solo una regla de comportamiento.
-- El flujo siempre termina en un Pull Request contra `main`. El OK final y el merge los da manualmente el dueño del repo desde GitHub.
+Es un sistema personal de un solo usuario: se prioriza que las tasks salgan rápido, no la burocracia.
+
+- Implementa el agente `coding` (o el asistente directamente). El agente `qa` es **opcional**: solo una pasada corta en el navegador cuando hay pantalla nueva, sin iteraciones largas. El agente `ceo` ya no es obligatorio.
+- Una task = una rama `feature/…` y un PR contra `main`. Si la task anterior no está mergeada, se apila sobre su rama.
+- Ningún agente hace merge ni push directo a `main` (branch protection real en GitHub: requiere PR). El merge lo da el dueño a mano.
+- Verificación: solo `pnpm typecheck && pnpm lint && pnpm test`, más `pnpm db:test` si hubo migración. No se corre `pnpm test:e2e` completo ni se exigen checks de CI, axe, capturas ni revisión en varios tamaños, salvo que el dueño lo pida.
+- Se mantiene lo que protege los datos de pacientes: RLS en toda tabla nueva y sin datos reales.
+- No agregar extras fuera del alcance de la task (refactors, lazy-loading, docs, notas de README, tests E2E nuevos).
 
 ## Stack y arquitectura
 

@@ -1,9 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import process from "node:process";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 const email = "profesional@example.test";
+const organizationId = "212a2983-fe35-47ff-8cdc-bb7b69200328";
+const professionalId = "b6d789f5-8684-4e9c-971f-fce3f4a11a1b";
 
 async function login(page: Page, password: string) {
   await page.getByLabel("Correo").fill(email);
@@ -464,6 +467,276 @@ test("guarda un objetivo y deja la confirmación del estado a la profesional", a
   await expect(page.getByText(/^Cumplido ·/)).toBeVisible();
   await page.getByRole("button", { name: "Archivar objetivo" }).click();
   await expect(page.getByText("No hay objetivos definidos.")).toBeVisible();
+});
+
+const evolutionPatientId = "e4fa956e-df74-4fbf-b1ec-4dad42d5b0e1";
+const evolutionDevice = "Omron sintético E2E";
+
+async function seedPatient(
+  request: APIRequestContext,
+  password: string,
+  id: string,
+  firstName: string,
+) {
+  const url = process.env.VITE_SUPABASE_URL;
+  const apikey = process.env.VITE_SUPABASE_ANON_KEY ?? "";
+  const session = await request.post(`${url}/auth/v1/token`, {
+    params: { grant_type: "password" },
+    headers: { apikey },
+    data: { email, password },
+  });
+  expect(session.ok()).toBe(true);
+  const token: { access_token: string } = await session.json();
+  const headers = {
+    apikey,
+    Authorization: `Bearer ${token.access_token}`,
+  };
+  async function send(
+    method: "post" | "patch",
+    path: string,
+    data: unknown,
+    prefer = "return=minimal",
+  ) {
+    const response = await request[method](`${url}/rest/v1/${path}`, {
+      headers: { ...headers, Prefer: prefer },
+      data,
+    });
+    expect(response.ok(), `${path}: ${await response.text()}`).toBe(true);
+  }
+  await send(
+    "post",
+    "patients?on_conflict=id",
+    {
+      id,
+      organization_id: organizationId,
+      first_name: firstName,
+      last_name: "Sintético",
+      birth_date: "1985-05-05",
+      responsible_professional_id: professionalId,
+    },
+    "resolution=ignore-duplicates,return=minimal",
+  );
+  return { send, headers, url };
+}
+
+test("muestra tarjetas, tabla y gráficos de un paciente con varias consultas", async ({
+  page,
+  request,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+  const { send, headers, url } = await seedPatient(
+    request,
+    password,
+    evolutionPatientId,
+    "Paciente Evolución",
+  );
+  const organization = await request.get(
+    `${url}/rest/v1/organizations?id=eq.${organizationId}&select=bioimpedance_devices`,
+    { headers },
+  );
+  const devices: { bioimpedance_devices: { model: string }[] | null }[] =
+    await organization.json();
+  const current = devices[0]?.bioimpedance_devices ?? [];
+  if (!current.some(({ model }) => model === evolutionDevice))
+    await send("patch", `organizations?id=eq.${organizationId}`, {
+      bioimpedance_devices: [
+        ...current,
+        { model: evolutionDevice, muscle_pct_compatible: false },
+      ],
+    });
+  await send(
+    "patch",
+    `clinical_goals?patient_id=eq.${evolutionPatientId}&archived_at=is.null`,
+    { archived_at: new Date().toISOString() },
+  );
+  const consultations = [
+    ["e1", "2026-09-01", { weight_kg: 85, height_cm: 180, waist_cm: 90 }],
+    ["e2", "2026-10-01", { weight_kg: 82, height_cm: 180 }],
+    ["e3", "2026-11-01", { weight_kg: 80, height_cm: 180, waist_cm: 86 }],
+  ] as const;
+  for (const [suffix, day, measurements] of consultations) {
+    await send("post", "rpc/guardar_consulta", {
+      p_id: `88880000-0000-4000-8000-0000000000${suffix}`,
+      p_organization_id: organizationId,
+      p_patient_id: evolutionPatientId,
+      p_content: {
+        consultation_at: `${day}T09:00:00-03:00`,
+        consultation_type: suffix === "e1" ? "primera" : "control",
+      },
+      p_measurements: measurements,
+    });
+  }
+  await send(
+    "post",
+    "bioimpedance_assessments?on_conflict=consultation_id",
+    [
+      ["e2", "2026-10-01", 30],
+      ["e3", "2026-11-01", 27.5],
+    ].map(([suffix, day, fat]) => ({
+      organization_id: organizationId,
+      patient_id: evolutionPatientId,
+      consultation_id: `88880000-0000-4000-8000-0000000000${suffix}`,
+      measured_on: day,
+      device_model: evolutionDevice,
+      weight_kg: 81,
+      body_fat_pct: fat,
+      skeletal_muscle_pct: 35,
+      visceral_fat_level: 9,
+    })),
+    "resolution=ignore-duplicates,return=minimal",
+  );
+
+  await page.goto(`/pacientes/${evolutionPatientId}/evolucion`);
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await expect(
+    page.getByRole("heading", { name: "Evolución", exact: true }),
+  ).toBeVisible();
+  const summary = page.getByRole("region", { name: "Resumen por indicador" });
+  const weight = summary.locator("section", {
+    has: page.getByRole("heading", { name: "Peso", exact: true }),
+  });
+  await expect(weight).toContainText("80,0 kg");
+  await expect(weight).toContainText("Último valor válido, al 01/11/2026");
+  await expect(weight).toContainText("85,0 kg · 01/09/2026");
+  await expect(weight).toContainText("Bajó −5,0 kg · −5,88 %");
+  await expect(weight).toContainText("61 días");
+  await expect(weight).toContainText(
+    "Incluye valores de una consulta en borrador.",
+  );
+  const fat = summary.locator("section", {
+    has: page.getByRole("heading", { name: "Grasa corporal", exact: true }),
+  });
+  await expect(fat).toContainText("Estimación Omron");
+  await expect(fat).toContainText("Bajó −2,5 pp");
+  await expect(fat).not.toContainText("−8,33 %");
+
+  const table = page.getByRole("table", { name: "Evolución por consulta" });
+  await expect(table.getByRole("row")).toHaveCount(4);
+  const middle = table.getByRole("row").filter({ hasText: "01/10/2026" });
+  await expect(middle.getByLabel("sin dato")).toHaveCount(1);
+  await expect(middle).toContainText("82,0");
+  await expect(middle).toContainText(evolutionDevice);
+
+  await page
+    .getByLabel("Comparar con", { exact: true })
+    .selectOption("anterior");
+  await expect(weight).toContainText("Bajó −2,0 kg · −2,44 %");
+  await expect(weight).toContainText("82,0 kg · 01/10/2026");
+  await page.getByLabel("Desde", { exact: true }).fill("2026-10-01");
+  await page
+    .getByLabel("Comparar con", { exact: true })
+    .selectOption("inicial");
+  await expect(table.getByRole("row")).toHaveCount(3);
+  await expect(weight).toContainText("82,0 kg · 01/10/2026");
+  await expect(weight).toContainText("31 días");
+  await page.getByRole("button", { name: "Quitar fechas" }).click();
+  await expect(table.getByRole("row")).toHaveCount(4);
+
+  const weightChart = page.getByRole("img", {
+    name: /Gráfico de líneas: Peso \(kg\)/,
+  });
+  await expect(weightChart).toBeVisible();
+  await expect(weightChart.locator("path.recharts-line-curve")).toHaveCount(1);
+  await expect(
+    page.getByRole("img", {
+      name: /Gráfico de líneas: Masa grasa y masa libre de grasa \(kg\)/,
+    }),
+  ).toBeVisible();
+  const chart = weightChart.locator("xpath=ancestor::figure");
+  await chart.getByRole("button", { name: "Ver como tabla" }).click();
+  const alternative = page.getByRole("table", {
+    name: "Peso (kg): valores por consulta",
+  });
+  await expect(alternative.getByRole("row")).toHaveCount(4);
+  await expect(alternative).toContainText("85");
+  await expect(alternative).not.toContainText("81");
+
+  await page.getByRole("button", { name: "Nuevo objetivo" }).click();
+  await page.getByLabel("Valor objetivo").fill("75");
+  await page.getByRole("button", { name: "Guardar objetivo" }).click();
+  await expect(weight).toContainText("Distancia al objetivo (75,0 kg)");
+  await expect(weight).toContainText("+5,0 kg");
+  await expect(chart).toContainText("Objetivo 75,0 kg");
+  await page.getByRole("button", { name: "Editar objetivo" }).click();
+  await page.getByLabel("Forma del objetivo").selectOption("rango");
+  await page.getByLabel("Mínimo").fill("72");
+  await page.getByLabel("Máximo").fill("78");
+  await page.getByRole("button", { name: "Guardar objetivo" }).click();
+  await expect(weight).toContainText("Objetivo con rango (72,0 kg a 78,0 kg)");
+  await expect(weight).toContainText(
+    "La distancia a un rango todavía no se calcula.",
+  );
+  await page.getByRole("button", { name: "Archivar objetivo" }).click();
+  await expect(page.getByText("No hay objetivos definidos.")).toBeVisible();
+  await expect(weight).not.toContainText("objetivo");
+
+  const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+  expect(
+    (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
+  ).toEqual([]);
+
+  await table
+    .getByRole("link", { name: "Abrir la consulta del 01/10/2026" })
+    .click();
+  await expect(page).toHaveURL(
+    /\/consultas\/88880000-0000-4000-8000-0000000000e2$/,
+  );
+  await expect(page.getByLabel("Peso (kg)", { exact: true })).toHaveValue("82");
+  await expect(page.getByLabel("Fecha de consulta")).toHaveValue("01/10/2026");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Secciones del paciente" })
+      .getByRole("link", { name: "Consultas", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
+test("la primera consulta aparece sola en Evolución sin duplicarse", async ({
+  page,
+  request,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+  const patientId = randomUUID();
+  await seedPatient(request, password, patientId, "Paciente Nuevo");
+
+  await page.goto(`/pacientes/${patientId}/evolucion`);
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await expect(
+    page.getByText("Todavía no hay datos para mostrar"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Cuando cargues la primera consulta, la vas a ver acá."),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Nueva consulta" }).click();
+  await page.getByLabel("Peso (kg)", { exact: true }).fill("80,5");
+  await page.getByLabel("Talla (cm)", { exact: true }).fill("180");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page.getByText("Sección guardada.")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page.getByText("Sección guardada.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Evolución", exact: true }).click();
+  const weight = page
+    .getByRole("region", { name: "Resumen por indicador" })
+    .locator("section", {
+      has: page.getByRole("heading", { name: "Peso", exact: true }),
+    });
+  await expect(weight).toContainText("80,5 kg");
+  await expect(weight.getByText("—")).toHaveCount(2);
+  await expect(
+    page.getByText("Con el próximo control vas a ver las diferencias."),
+  ).toBeVisible();
+  const table = page.getByRole("table", { name: "Evolución por consulta" });
+  await expect(table.getByRole("row")).toHaveCount(2);
+  await expect(table.getByRole("row").nth(1)).toContainText("Borrador");
+  await page.getByRole("link", { name: "Consultas", exact: true }).click();
+  await expect(
+    page.getByLabel("Consulta guardada").locator("option"),
+  ).toHaveCount(2);
 });
 
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({

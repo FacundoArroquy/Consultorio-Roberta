@@ -61,12 +61,12 @@ Asignación propuesta (los nombres exactos de tablas/columnas los fija [`erd.md`
 | `omron_masa_muscular_kg` | `bioimpedance_assessments.muscle_mass_kg` por trigger, solo si el modelo del equipo tiene `muscle_pct_compatible = true` en `organizations.bioimpedance_devices` (configuración que edita solo `admin`) y el método está `aprobado` (⚠️ Pendiente profesional (#4)). | Sí |
 | `sum6_pliegues`, `sum8_pliegues` | `anthropometry_assessments.sum_6_skinfolds_mm` y `anthropometry_assessments.sum_8_skinfolds_mm`, por trigger sobre `anthropometry_measurements` (los pliegues están en filas distintas, no puede ser columna generada). | Sí |
 | `perimetro_corregido` | Solo dentro de la función del método que lo requiera; si se guarda, va a `anthropometry_results` con `result_type = 'perimetro_corregido'` + `site`. | Sí |
-| `delta_abs`, `delta_pct`, `delta_pp` | **No se persisten**: dependen de la referencia elegida en la vista (inicial / anterior / elegida). Se calculan en consulta (vista `v_patient_evolution` o RPC) y en TS. | Sí |
-| `distancia_objetivo` | No se persiste: vista `v_goal_progress` sobre `clinical_goals`. | Sí |
+| `delta_abs`, `delta_pct`, `delta_pp` | **No se persisten**: dependen de la referencia elegida en la vista (inicial / anterior / elegida). Se calculan en TS (`summarizeEvolution`) sobre las filas de la vista `v_patient_evolution`, que solo unifica mediciones por consulta. | Sí |
+| `distancia_objetivo` | No se persiste: vista `v_goal_progress` sobre `clinical_goals` (panel de objetivos). Las tarjetas de Evolución la calculan en TS (`goalDistance`) sobre el último valor del período filtrado; con rango no se calcula (P3). | Sí |
 | `macro_g_kg`, `pct_energetico` | Columnas SISTEMA de `consultations` (trigger): `protein_g_per_kg`, `carbs_g_per_kg`, `fat_g_per_kg` (con `reference_weight_kg`) y `protein_pct_energy`, `carbs_pct_energy`, `fat_pct_energy` (con `energy_kcal_day`). Son valores para mostrar junto a los requerimientos cargados, **no** prescripción. | Sí |
 | `energia_nutriente_kcal` | No se persiste: paso intermedio de `pct_energetico` dentro del mismo trigger. | Sí |
 | `edad_en_fecha` | Función SQL `immutable`; la usan los triggers que completan `consultations.age_years_at_consultation`, `body_measurements.age_years_at_measurement` y `anthropometry_assessments.age_years_at_assessment`, y la vista `v_patient_list`. Ver Pregunta abierta "regla de edad exacta" en `plan/pendientes-profesional.md` (el diccionario la guarda como años decimales). | Sí |
-| `dias_entre_controles` | Función SQL `immutable` usada en `v_patient_evolution`. | Sí |
+| `dias_entre_controles` | Solo TS: la vista `v_patient_evolution` entrega las fechas y Evolución calcula los días. | Sí |
 | `indice_cintura_talla` | Sin columna hasta su aprobación (⚠️ Pendiente profesional (#6)). | Sí (bloqueada) |
 | `no_hdl`, `homa_ir_mgdl`, `homa_ir_mmol` | Fila en `laboratory_results` con `origin = 'calculado'` y `calculation_method_id`, solo cuando el método esté `aprobado` (⚠️ Pendiente profesional (#6)). | Sí (bloqueada) |
 

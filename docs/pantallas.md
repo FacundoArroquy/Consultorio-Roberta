@@ -244,7 +244,7 @@ Peso y cintura **nunca** se precargan con valores anteriores; se muestran al cos
 
 - **Propósito:** seguimiento longitudinal; lee los mismos registros de consultas (no copias).
 - **Roles:** admin, nutricionista.
-- **INGRESO:** rango de fechas; consulta de referencia (inicial / anterior / elegida); indicadores a mostrar.
+- **INGRESO:** rango de fechas; consulta de referencia (inicial / anterior / elegida); indicadores a mostrar (diferido: T3.7 muestra todos los que tienen datos).
 - **SISTEMA (tarjetas por indicador):** valor inicial · último valor válido **con su fecha** (el último peso puede no ser de la misma fecha que la última cintura) · Δ (`delta_abs`) · Δ% (`delta_pct`, o `delta_pp` para %) · días entre controles (`dias_entre_controles`) · distancia al objetivo (`distancia_objetivo`, sin juicio).
 - **VISTA · tabla:** filas por consulta: fecha, peso, talla, IMC, cintura, cadera, ICC, grasa %, músculo %, nivel visceral, masa grasa kg, masa libre kg, observaciones. Columnas opcionales según haya datos. Cada fila enlaza a la consulta original. Faltantes "—".
 - **VISTA · gráficos:** líneas con puntos (peso, IMC, cintura, grasa %, músculo %, visceral); masa grasa / libre en gráfico aparte. Objetivo como línea punteada rotulada. No se conectan faltantes. Omron y antropometría **nunca** en la misma serie. Cada gráfico con "Ver como tabla".

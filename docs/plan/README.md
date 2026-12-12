@@ -63,12 +63,11 @@ Dependencias: 0 → 1 → 2 → 3 → 4. Después de 3, las fases 6, 7 y 8 son i
 
 Cada task (`T<fase>.<n>`) = **una rama `feature/…` desde `main` actualizado → un PR**. Lo coordina el agente `ceo` (implementa `coding`, valida `qa`). Nadie mergea a `main`: el dueño aprueba el PR en GitHub.
 
-Definición de "hecho" de cualquier task:
+Definición de "hecho" de cualquier task (modo rápido, sistema personal):
 - `pnpm typecheck && pnpm lint && pnpm test` en verde.
-- Migraciones nuevas con su test pgTAP de RLS (incluye acceso cruzado denegado).
-- Funciona en el entorno Docker local (`supabase db reset` aplica todas las migraciones + seed sintético sin errores).
+- Si hay migración nueva: RLS en la tabla y `pnpm db:reset && pnpm db:test` en verde.
 - Sin datos reales en código, seeds, tests ni demos.
-- `CLAUDE.md` y `docs/` actualizados si cambió algo de arquitectura.
+- No se exige E2E completo, checks de CI, accesibilidad automatizada ni actualizar docs salvo que cambie la arquitectura.
 
 ## Riesgo actual a resolver primero
 La migración existente (`20260915005329_create_consultorio_schema.sql`) da **acceso total a `anon`** sobre pacientes y consultas (`using (true)`), y la anon key original figura en el historial del prototipo. Cualquiera con la URL puede leer/escribir datos clínicos. Se corrige en **T1.3**; si ya hay datos reales cargados, conviene cerrar esas políticas antes (hotfix).

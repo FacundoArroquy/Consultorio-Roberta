@@ -3,3 +3,4 @@ export type { ClinicalMagnitude } from "./format";
 export { ageOnDate, isCalendarDate } from "./age";
 
 export * from "./basic";
+export * from "./evolution";
