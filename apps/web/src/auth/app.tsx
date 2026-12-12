@@ -16,6 +16,7 @@ import { Home, PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
 import { DietaryAssessment } from "../patients/dietary-assessment";
 import { Consultations } from "../patients/consultations";
+import { Goals } from "../patients/goals";
 import { ProfessionalCriteria } from "../patients/professional-criteria";
 import { ClinicalHistory } from "../patients/clinical-history";
 import { EditPatient } from "../patients/edit-patient";
@@ -378,6 +379,14 @@ function SessionRoutes({ client }: { client: AuthClient }) {
                     client={client}
                     organizationId={organization.id}
                   />
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="evolucion"
+                element={
+                  <Goals client={client} organizationId={organization.id} />
                 }
               />
             )}
