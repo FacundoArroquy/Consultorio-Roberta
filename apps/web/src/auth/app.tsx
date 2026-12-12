@@ -14,6 +14,7 @@ import {
 } from "react-router";
 import { Home, PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
+import { ClinicalHistory } from "../patients/clinical-history";
 import { EditPatient } from "../patients/edit-patient";
 import { PatientContext } from "../patients/patient-context";
 import { PatientList } from "../patients/patient-list";
@@ -317,11 +318,19 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             <Route
               path="ficha"
               element={
-                <PatientSummary
-                  client={client}
-                  organizationId={organization.id}
-                  inContext
-                />
+                <>
+                  <PatientSummary
+                    client={client}
+                    organizationId={organization.id}
+                    inContext
+                  />
+                  {organization.role !== "administrativo" && (
+                    <ClinicalHistory
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  )}
+                </>
               }
             />
           </Route>
