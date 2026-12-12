@@ -170,6 +170,183 @@ export type Database = {
           },
         ]
       }
+      dietary_assessments: {
+        Row: {
+          activity_duration: string | null
+          activity_frequency: string | null
+          activity_intensity: string | null
+          activity_schedule: string | null
+          afternoon_snack: string | null
+          alcohol: string | null
+          archived_at: string | null
+          assessed_on: string
+          barriers: string | null
+          beverages: string | null
+          breakfast: string | null
+          cereals: string | null
+          competitions: string | null
+          created_at: string
+          created_by: string
+          dairy: string | null
+          dinner: string | null
+          dislikes: string | null
+          eating_out: string | null
+          food_organization: string | null
+          free_text: string | null
+          fruits: string | null
+          hydration: string | null
+          id: string
+          legumes: string | null
+          lunch: string | null
+          meal_schedule: string | null
+          meals_per_day: number | null
+          meats: string | null
+          organization_id: string
+          patient_id: string
+          preferences: string | null
+          recall_24h: string | null
+          rest: string | null
+          restrictions: string | null
+          sleep: string | null
+          smoking: string | null
+          snacks: string | null
+          sport: string | null
+          sport_position: string | null
+          stress: string | null
+          updated_at: string | null
+          updated_by: string | null
+          vegetables: string | null
+        }
+        Insert: {
+          activity_duration?: string | null
+          activity_frequency?: string | null
+          activity_intensity?: string | null
+          activity_schedule?: string | null
+          afternoon_snack?: string | null
+          alcohol?: string | null
+          archived_at?: string | null
+          assessed_on?: string
+          barriers?: string | null
+          beverages?: string | null
+          breakfast?: string | null
+          cereals?: string | null
+          competitions?: string | null
+          created_at?: string
+          created_by?: string
+          dairy?: string | null
+          dinner?: string | null
+          dislikes?: string | null
+          eating_out?: string | null
+          food_organization?: string | null
+          free_text?: string | null
+          fruits?: string | null
+          hydration?: string | null
+          id?: string
+          legumes?: string | null
+          lunch?: string | null
+          meal_schedule?: string | null
+          meals_per_day?: number | null
+          meats?: string | null
+          organization_id: string
+          patient_id: string
+          preferences?: string | null
+          recall_24h?: string | null
+          rest?: string | null
+          restrictions?: string | null
+          sleep?: string | null
+          smoking?: string | null
+          snacks?: string | null
+          sport?: string | null
+          sport_position?: string | null
+          stress?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          vegetables?: string | null
+        }
+        Update: {
+          activity_duration?: string | null
+          activity_frequency?: string | null
+          activity_intensity?: string | null
+          activity_schedule?: string | null
+          afternoon_snack?: string | null
+          alcohol?: string | null
+          archived_at?: string | null
+          assessed_on?: string
+          barriers?: string | null
+          beverages?: string | null
+          breakfast?: string | null
+          cereals?: string | null
+          competitions?: string | null
+          created_at?: string
+          created_by?: string
+          dairy?: string | null
+          dinner?: string | null
+          dislikes?: string | null
+          eating_out?: string | null
+          food_organization?: string | null
+          free_text?: string | null
+          fruits?: string | null
+          hydration?: string | null
+          id?: string
+          legumes?: string | null
+          lunch?: string | null
+          meal_schedule?: string | null
+          meals_per_day?: number | null
+          meats?: string | null
+          organization_id?: string
+          patient_id?: string
+          preferences?: string | null
+          recall_24h?: string | null
+          rest?: string | null
+          restrictions?: string | null
+          sleep?: string | null
+          smoking?: string | null
+          snacks?: string | null
+          sport?: string | null
+          sport_position?: string | null
+          stress?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          vegetables?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dietary_assessments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dietary_assessments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dietary_assessments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "dietary_assessments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "dietary_assessments_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_histories: {
         Row: {
           archived_at: string | null
