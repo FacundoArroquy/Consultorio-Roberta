@@ -9,7 +9,7 @@ Objetivo: reemplazar el prototipo HTML estático (archivado en `legacy/`) por un
 |---|---|---|
 | Frontend | **Vite + React + TypeScript estricto + Tailwind** | App privada detrás de login: no necesita SSR ni SEO. Más simple y barato en Vercel (estático). |
 | Monorepo | **pnpm workspaces** (+ Turborepo opcional) | Pedido del PDF; separa cálculos clínicos y tipos para testearlos aislados. |
-| Entorno de desarrollo | **Todo local con Docker**: Supabase local (`supabase start` levanta Postgres, Auth, Storage y Studio en contenedores) + `docker compose` para la app web | Se desarrolla y prueba sin tocar la nube; las mismas migraciones se suben después. |
+| Entorno de desarrollo | **Todo local con Docker**: Supabase local (`supabase start` en Docker); la app web corre con `pnpm dev` en el host | Se desarrolla y prueba sin tocar la nube; las mismas migraciones se suben después. |
 | Base de datos | **Supabase** (Postgres + Auth + Storage privado), plan gratuito — **se conecta al proyecto en la nube recién en Fase 9** | Ya existe el proyecto; RLS cubre la autorización. |
 | API propia | **NO.** Cliente Supabase + RLS + funciones Postgres (RPC) | Ver abajo. |
 | Deploy | **Vercel**, root `apps/web`, SPA con rewrite a `index.html` — se configura en Fase 9 junto con Supabase en la nube | Previews por PR gratis. |
