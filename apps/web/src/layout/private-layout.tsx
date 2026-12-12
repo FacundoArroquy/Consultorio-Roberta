@@ -149,21 +149,23 @@ export function PrivateLayout({
         ? "Editar datos administrativos"
         : location.pathname.endsWith("/evolucion")
           ? "Evolución"
-          : /\/consultas(?:\/[^/]+)?\/?$/.test(location.pathname)
-            ? "Consultas"
-            : location.pathname.endsWith("/ficha/criterio")
-              ? "Criterio profesional"
-              : location.pathname.endsWith("/ficha/anamnesis")
-                ? "Anamnesis alimentaria, actividad y hábitos"
-                : location.pathname.endsWith("/ficha/tratamientos")
-                  ? "Medicación y suplementos"
-                  : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
-                    ? "Ficha administrativa"
-                    : location.pathname === "/salir"
-                      ? "Cerrar sesión"
-                      : section?.path === startSection.path
-                        ? "Consultorio NutriFree"
-                        : (section?.title ?? "Página no disponible");
+          : location.pathname.endsWith("/carnet")
+            ? "Carnet"
+            : /\/consultas(?:\/[^/]+)?\/?$/.test(location.pathname)
+              ? "Consultas"
+              : location.pathname.endsWith("/ficha/criterio")
+                ? "Criterio profesional"
+                : location.pathname.endsWith("/ficha/anamnesis")
+                  ? "Anamnesis alimentaria, actividad y hábitos"
+                  : location.pathname.endsWith("/ficha/tratamientos")
+                    ? "Medicación y suplementos"
+                    : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
+                      ? "Ficha administrativa"
+                      : location.pathname === "/salir"
+                        ? "Cerrar sesión"
+                        : section?.path === startSection.path
+                          ? "Consultorio NutriFree"
+                          : (section?.title ?? "Página no disponible");
   const showResources = organization.role !== "administrativo";
 
   useEffect(() => {

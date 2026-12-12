@@ -310,6 +310,70 @@ export type Database = {
           },
         ]
       }
+      carnet_versions: {
+        Row: {
+          checksum_sha256: string
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket: string
+          storage_path: string
+          version_number: number
+        }
+        Insert: {
+          checksum_sha256: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket?: string
+          storage_path: string
+          version_number: number
+        }
+        Update: {
+          checksum_sha256?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          patient_id?: string
+          size_bytes?: number
+          snapshot?: Json
+          storage_bucket?: string
+          storage_path?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carnet_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "carnet_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "carnet_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       clinical_goals: {
         Row: {
           archived_at: string | null
@@ -2094,6 +2158,16 @@ export type Database = {
           p_title: string
         }
         Returns: string
+      }
+      registrar_carnet: {
+        Args: {
+          p_checksum: string
+          p_id: string
+          p_patient_id: string
+          p_size: number
+          p_snapshot: Json
+        }
+        Returns: number
       }
     }
     Enums: {
