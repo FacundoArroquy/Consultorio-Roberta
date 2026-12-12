@@ -4,9 +4,12 @@ import {
   EmptyState,
   Input,
   Select,
+  formatClinical,
   formatDate,
+  missingSkinfolds,
   toLocalDate,
 } from "@nutrifree/ui";
+import type { Tables } from "@nutrifree/types";
 import { birthDateToIso } from "@nutrifree/validation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -118,6 +121,10 @@ export function Anthropometry({
           </p>
         )}
       </Card>
+
+      {current && (
+        <Derived assessment={current} measurements={currentMeasurements} />
+      )}
 
       <ClinicalTextForm
         key={current?.id ?? NEW}
@@ -421,5 +428,81 @@ function FinalizeButton({
         </p>
       )}
     </div>
+  );
+}
+
+const skinfoldLabels: Record<string, string> = {
+  triceps: "tríceps",
+  subescapular: "subescapular",
+  supraespinal: "supraespinal",
+  abdominal: "abdominal",
+  muslo_anterior: "muslo anterior",
+  pantorrilla_medial: "pantorrilla medial",
+  biceps: "bíceps",
+  cresta_iliaca: "cresta ilíaca",
+};
+
+function Derived({
+  assessment,
+  measurements,
+}: {
+  assessment: Tables<"anthropometry_assessments">;
+  measurements: Map<string, Tables<"anthropometry_measurements">>;
+}) {
+  const skinfolds = Object.fromEntries(
+    Object.keys(skinfoldLabels).map((name) => [
+      name,
+      {
+        value: measurements.get(`pliegue_${name}`)?.final_value ?? null,
+        unit: "mm",
+      },
+    ]),
+  );
+  const notes = [
+    ["Σ6", false],
+    ["Σ8", true],
+  ].flatMap(([label, eight]) => {
+    const missing = missingSkinfolds(skinfolds, eight as boolean);
+    return missing.length
+      ? [
+          `Falta el pliegue ${missing.map((name) => skinfoldLabels[name]).join(", ")}: la ${label} no se calcula.`,
+        ]
+      : [];
+  });
+  return (
+    <Card>
+      <h3 className="text-h3 font-bold">Cálculos de la evaluación</h3>
+      <dl className="mt-2 grid gap-2 md:grid-cols-4">
+        <div>
+          <dt>IMC</dt>
+          <dd>{formatClinical(assessment.bmi, "imc")}</dd>
+        </div>
+        <div>
+          <dt>ICC (cintura/cadera)</dt>
+          <dd>{formatClinical(assessment.waist_hip_ratio, "icc")}</dd>
+        </div>
+        <div>
+          <dt>Σ6 pliegues</dt>
+          <dd>
+            {formatClinical(assessment.sum_6_skinfolds_mm, "pliegue", {
+              unit: "mm",
+            })}
+          </dd>
+        </div>
+        <div>
+          <dt>Σ8 pliegues</dt>
+          <dd>
+            {formatClinical(assessment.sum_8_skinfolds_mm, "pliegue", {
+              unit: "mm",
+            })}
+          </dd>
+        </div>
+      </dl>
+      {notes.map((note) => (
+        <p key={note} className="mt-2 text-small text-nf-gris-texto">
+          {note}
+        </p>
+      ))}
+    </Card>
   );
 }
