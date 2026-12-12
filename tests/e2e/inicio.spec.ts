@@ -235,8 +235,9 @@ test("crea un paciente sin DNI, con confirmación y protección de cambios", asy
   await expect(page.getByText("Sección guardada.")).toBeVisible();
   const criteriaUrl = page.url();
   await page.getByRole("link", { name: "Ficha", exact: true }).click();
+  await expect(page).toHaveURL(/\/ficha$/);
   await expect(
-    page.getByLabel("Motivo de consulta", { exact: true }),
+    page.locator('textarea[name="consultation_reason"]'),
   ).toHaveValue("Motivo de prueba");
 
   await page.getByRole("link", { name: "Cambiar paciente" }).click();
@@ -252,9 +253,9 @@ test("crea un paciente sin DNI, con confirmación y protección de cambios", asy
     .click();
   await expect(page.getByText("Paciente restaurado.")).toBeVisible();
   await page.goto(criteriaUrl);
-  await expect(page.getByLabel("Diagnóstico nutricional")).toHaveValue(
-    "Criterio sintético",
-  );
+  await expect(
+    page.locator('textarea[name="nutritional_diagnosis"]'),
+  ).toHaveValue("Criterio sintético");
 });
 test("busca, edita, archiva y restaura un paciente", async ({ page }) => {
   const password = process.env.E2E_PASSWORD;
