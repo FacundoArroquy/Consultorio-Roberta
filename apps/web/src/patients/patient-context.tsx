@@ -185,6 +185,13 @@ function PatientFrame({
             >
               Criterio profesional
             </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/consultas`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Consultas
+            </NavLink>
           </nav>
         )}
       </section>

@@ -83,6 +83,114 @@ export type Database = {
           },
         ]
       }
+      body_measurements: {
+        Row: {
+          age_years_at_measurement: number | null
+          archived_at: string | null
+          bmi: number | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          diastolic_mmhg: number | null
+          heart_rate_bpm: number | null
+          height_cm: number | null
+          hip_cm: number | null
+          id: string
+          measured_on: string
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          systolic_mmhg: number | null
+          updated_at: string | null
+          updated_by: string | null
+          waist_cm: number | null
+          waist_hip_ratio: number | null
+          weight_kg: number | null
+        }
+        Insert: {
+          age_years_at_measurement?: number | null
+          archived_at?: string | null
+          bmi?: number | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          diastolic_mmhg?: number | null
+          heart_rate_bpm?: number | null
+          height_cm?: number | null
+          hip_cm?: number | null
+          id?: string
+          measured_on?: string
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          systolic_mmhg?: number | null
+          updated_at?: string | null
+          updated_by?: string | null
+          waist_cm?: number | null
+          waist_hip_ratio?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          age_years_at_measurement?: number | null
+          archived_at?: string | null
+          bmi?: number | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          diastolic_mmhg?: number | null
+          heart_rate_bpm?: number | null
+          height_cm?: number | null
+          hip_cm?: number | null
+          id?: string
+          measured_on?: string
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          systolic_mmhg?: number | null
+          updated_at?: string | null
+          updated_by?: string | null
+          waist_cm?: number | null
+          waist_hip_ratio?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "body_measurements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "body_measurements_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "body_measurements_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "body_measurements_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "body_measurements_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinical_histories: {
         Row: {
           archived_at: string | null
@@ -185,6 +293,130 @@ export type Database = {
           },
         ]
       }
+      consultations: {
+        Row: {
+          adherence: string | null
+          age_years_at_consultation: number | null
+          archived_at: string | null
+          changes: string | null
+          clinical_evolution: string | null
+          consultation_at: string
+          consultation_type: string
+          created_at: string
+          created_by: string
+          difficulties: string | null
+          finalized_at: string | null
+          finalized_by: string | null
+          id: string
+          indications: string | null
+          next_control_on: string | null
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          professional_id: string
+          reason: string | null
+          status: string
+          symptoms: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          adherence?: string | null
+          age_years_at_consultation?: number | null
+          archived_at?: string | null
+          changes?: string | null
+          clinical_evolution?: string | null
+          consultation_at: string
+          consultation_type: string
+          created_at?: string
+          created_by?: string
+          difficulties?: string | null
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          indications?: string | null
+          next_control_on?: string | null
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          professional_id?: string
+          reason?: string | null
+          status?: string
+          symptoms?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          adherence?: string | null
+          age_years_at_consultation?: number | null
+          archived_at?: string | null
+          changes?: string | null
+          clinical_evolution?: string | null
+          consultation_at?: string
+          consultation_type?: string
+          created_at?: string
+          created_by?: string
+          difficulties?: string | null
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          indications?: string | null
+          next_control_on?: string | null
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          professional_id?: string
+          reason?: string | null
+          status?: string
+          symptoms?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultations_finalized_by_fkey"
+            columns: ["finalized_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultations_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "consultations_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "consultations_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultations_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dietary_assessments: {
         Row: {
           activity_duration: string | null
@@ -200,6 +432,7 @@ export type Database = {
           breakfast: string | null
           cereals: string | null
           competitions: string | null
+          consultation_id: string | null
           created_at: string
           created_by: string
           dairy: string | null
@@ -246,6 +479,7 @@ export type Database = {
           breakfast?: string | null
           cereals?: string | null
           competitions?: string | null
+          consultation_id?: string | null
           created_at?: string
           created_by?: string
           dairy?: string | null
@@ -292,6 +526,7 @@ export type Database = {
           breakfast?: string | null
           cereals?: string | null
           competitions?: string | null
+          consultation_id?: string | null
           created_at?: string
           created_by?: string
           dairy?: string | null
@@ -352,6 +587,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_patient_list"
             referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "dietary_assessments_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
           },
           {
             foreignKeyName: "dietary_assessments_updated_by_fkey"
@@ -1327,6 +1569,16 @@ export type Database = {
           p_record_id: string
           p_replacement?: Json
           p_table: string
+        }
+        Returns: string
+      }
+      guardar_consulta: {
+        Args: {
+          p_content: Json
+          p_id: string
+          p_measurements: Json
+          p_organization_id: string
+          p_patient_id: string
         }
         Returns: string
       }
