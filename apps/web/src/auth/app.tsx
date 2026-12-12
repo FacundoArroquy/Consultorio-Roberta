@@ -15,6 +15,7 @@ import {
 import { Home, PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
 import { EditPatient } from "../patients/edit-patient";
+import { PatientContext } from "../patients/patient-context";
 import { PatientList } from "../patients/patient-list";
 import { NewPatient } from "../patients/new-patient";
 import { PatientSummary } from "../patients/patient-summary";
@@ -303,15 +304,27 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             }
           />
           <Route
-            path="/pacientes/:patientId/ficha"
+            path="/pacientes/:patientId"
             element={
-              <PatientSummary
-                key={`${organization.id}:${location.pathname}`}
+              <PatientContext
                 client={client}
                 organizationId={organization.id}
+                administrative={organization.role === "administrativo"}
               />
             }
-          />
+          >
+            <Route index element={<Navigate to="ficha" replace />} />
+            <Route
+              path="ficha"
+              element={
+                <PatientSummary
+                  client={client}
+                  organizationId={organization.id}
+                  inContext
+                />
+              }
+            />
+          </Route>
           {availableSections(organization.role)
             .filter((entry) => entry.path !== "/pacientes")
             .map((section) => (

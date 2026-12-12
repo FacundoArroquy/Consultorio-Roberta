@@ -18,9 +18,11 @@ type LoadState =
 export function PatientSummary({
   client,
   organizationId,
+  inContext = false,
 }: {
   client: AuthClient;
   organizationId: string;
+  inContext?: boolean;
 }) {
   const { patientId } = useParams();
   const state: unknown = useLocation().state;
@@ -78,14 +80,22 @@ export function PatientSummary({
   return (
     <>
       <Card className="space-y-3">
-        <h2 className="text-h2 font-bold">
-          {patient.first_name} {patient.last_name}
-        </h2>
+        {!inContext && (
+          <h2 className="text-h2 font-bold">
+            {patient.first_name} {patient.last_name}
+          </h2>
+        )}
         <dl>
           <dt className="font-bold">Fecha de nacimiento</dt>
           <dd>{formatDate(patient.birth_date)}</dd>
-          <dt className="mt-2 font-bold">Edad</dt>
-          <dd>{age === null ? "—" : `${age} ${age === 1 ? "año" : "años"}`}</dd>
+          {!inContext && (
+            <>
+              <dt className="mt-2 font-bold">Edad</dt>
+              <dd>
+                {age === null ? "—" : `${age} ${age === 1 ? "año" : "años"}`}
+              </dd>
+            </>
+          )}
         </dl>
         <Link
           to="/pacientes"

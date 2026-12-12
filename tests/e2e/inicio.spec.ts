@@ -312,6 +312,32 @@ test("advierte un posible duplicado y permite abrir la ficha existente", async (
   await expect(page.getByText("Paciente creado.")).toHaveCount(0);
 });
 
+test("mantiene el contexto del paciente y muestra el mismo estado para una ficha inválida", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+  await page.goto("/pacientes/e4fa956e-df74-4fbf-b1ec-4dad42d5b002/ficha");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  const header = page.getByRole("region", { name: "Paciente actual" });
+  await expect(
+    header.getByRole("heading", { name: "Paciente Dos Sintético" }),
+  ).toBeVisible();
+  await expect(header.getByText("Última consulta: —")).toBeVisible();
+  await header.getByRole("link", { name: "Cambiar paciente" }).click();
+  await page
+    .getByRole("link", { name: "Paciente Tres Sintético", exact: true })
+    .click();
+  await expect(
+    header.getByRole("heading", { name: "Paciente Tres Sintético" }),
+  ).toBeVisible();
+  await expect(page.getByText("Paciente Dos Sintético")).toHaveCount(0);
+  await page.goto("/pacientes/no-es-uuid/ficha");
+  await expect(
+    page.getByRole("heading", { name: "No encontramos este paciente" }),
+  ).toBeVisible();
+});
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   page,
   request,
