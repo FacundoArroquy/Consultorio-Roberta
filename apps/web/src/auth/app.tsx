@@ -59,6 +59,12 @@ const Laboratory = lazy(() =>
   })),
 );
 
+const Documents = lazy(() =>
+  import("../documents/documents").then((module) => ({
+    default: module.Documents,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -437,6 +443,21 @@ function SessionRoutes({ client }: { client: AuthClient }) {
                 element={
                   <Suspense fallback={<p role="status">Cargando estudios…</p>}>
                     <Laboratory
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="documentos"
+                element={
+                  <Suspense
+                    fallback={<p role="status">Cargando documentos…</p>}
+                  >
+                    <Documents
                       client={client}
                       organizationId={organization.id}
                     />
