@@ -445,6 +445,27 @@ test("guarda una consulta sintética, la cierra y registra una corrección", asy
   ).toBeVisible();
 });
 
+test("guarda un objetivo y deja la confirmación del estado a la profesional", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+  await page.goto("/pacientes/e4fa956e-df74-4fbf-b1ec-4dad42d5b002/evolucion");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await page.getByRole("button", { name: "Nuevo objetivo" }).click();
+  await page.getByLabel("Valor objetivo").fill("75,5");
+  await page.getByRole("button", { name: "Guardar objetivo" }).click();
+  await expect(page.getByText("75,5 kg", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Activo ·/)).toBeVisible();
+  await page.getByRole("button", { name: "Editar objetivo" }).click();
+  await page.getByLabel("Estado", { exact: true }).selectOption("cumplido");
+  await page.getByRole("button", { name: "Guardar objetivo" }).click();
+  await expect(page.getByText(/^Cumplido ·/)).toBeVisible();
+  await page.getByRole("button", { name: "Archivar objetivo" }).click();
+  await expect(page.getByText("No hay objetivos definidos.")).toBeVisible();
+});
+
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   page,
   request,

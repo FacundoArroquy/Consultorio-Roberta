@@ -296,6 +296,117 @@ export type Database = {
           },
         ]
       }
+      clinical_goals: {
+        Row: {
+          archived_at: string | null
+          consultation_id: string | null
+          context: string | null
+          created_at: string
+          created_by: string
+          defined_on: string
+          goal_kind: string
+          id: string
+          indicator: string
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          priority: string | null
+          qualitative_target: string | null
+          status: string
+          target_max: number | null
+          target_min: number | null
+          target_on: string | null
+          target_value: number | null
+          unit: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          context?: string | null
+          created_at?: string
+          created_by?: string
+          defined_on: string
+          goal_kind: string
+          id?: string
+          indicator: string
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          priority?: string | null
+          qualitative_target?: string | null
+          status?: string
+          target_max?: number | null
+          target_min?: number | null
+          target_on?: string | null
+          target_value?: number | null
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          context?: string | null
+          created_at?: string
+          created_by?: string
+          defined_on?: string
+          goal_kind?: string
+          id?: string
+          indicator?: string
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          priority?: string | null
+          qualitative_target?: string | null
+          status?: string
+          target_max?: number | null
+          target_min?: number | null
+          target_on?: string | null
+          target_value?: number | null
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_goals_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_goals_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_goals_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_goals_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_goals_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinical_histories: {
         Row: {
           archived_at: string | null
@@ -1745,6 +1856,33 @@ export type Database = {
       }
     }
     Views: {
+      v_goal_progress: {
+        Row: {
+          distance: number | null
+          id: string | null
+          initial_value: number | null
+          latest_on: string | null
+          latest_value: number | null
+          organization_id: string | null
+          patient_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_goals_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_goals_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       v_patient_list: {
         Row: {
           age_years: number | null

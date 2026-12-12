@@ -192,6 +192,13 @@ function PatientFrame({
             >
               Consultas
             </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/evolucion`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Evolución
+            </NavLink>
           </nav>
         )}
       </section>
