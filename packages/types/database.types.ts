@@ -83,6 +83,174 @@ export type Database = {
           },
         ]
       }
+      clinical_histories: {
+        Row: {
+          archived_at: string | null
+          consultation_reason: string | null
+          created_at: string
+          created_by: string
+          expectations: string | null
+          family_work_context: string | null
+          id: string
+          organization_id: string
+          patient_goal: string | null
+          patient_id: string
+          referral: string | null
+          sex: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          consultation_reason?: string | null
+          created_at?: string
+          created_by?: string
+          expectations?: string | null
+          family_work_context?: string | null
+          id?: string
+          organization_id: string
+          patient_goal?: string | null
+          patient_id: string
+          referral?: string | null
+          sex?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          consultation_reason?: string | null
+          created_at?: string
+          created_by?: string
+          expectations?: string | null
+          family_work_context?: string | null
+          id?: string
+          organization_id?: string
+          patient_goal?: string | null
+          patient_id?: string
+          referral?: string | null
+          sex?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_histories_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_histories_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_histories_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_histories_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "clinical_histories_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_histories: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          relationship: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          description: string
+          id?: string
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          relationship?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          relationship?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_histories_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_histories_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_histories_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "family_histories_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "family_histories_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legacy_consultations: {
         Row: {
           consultation_date: string | null
@@ -447,6 +615,93 @@ export type Database = {
           {
             foreignKeyName: "patient_assignments_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_conditions: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          condition_type: string
+          created_at: string
+          created_by: string
+          description: string
+          event_on: string | null
+          id: string
+          is_active: boolean | null
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          condition_type: string
+          created_at?: string
+          created_by?: string
+          description: string
+          event_on?: string | null
+          id?: string
+          is_active?: boolean | null
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          condition_type?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          event_on?: string | null
+          id?: string
+          is_active?: boolean | null
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_conditions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_conditions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_conditions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "patient_conditions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "patient_conditions_updated_by_fkey"
+            columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
