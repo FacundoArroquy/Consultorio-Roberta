@@ -2,6 +2,7 @@ import { Button, Card, EmptyState, formatDate } from "@nutrifree/ui";
 import { useState } from "react";
 import { useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
+import { AnalyteView } from "./analyte-view";
 import { useLaboratory } from "./laboratory-data";
 import { StudyForm } from "./study-form";
 
@@ -32,7 +33,7 @@ export function Laboratory({
         </Button>
       </Card>
     );
-  const { studies, results, analytes, documents } = query.data;
+  const { studies, results, analytes, documents, patientName } = query.data;
 
   async function openFile(path: string) {
     setFeedback(undefined);
@@ -91,6 +92,12 @@ export function Laboratory({
         </ul>
         {feedback && <p role="alert">{feedback}</p>}
       </Card>
+      <AnalyteView
+        studies={studies}
+        results={results}
+        analytes={analytes}
+        patientName={patientName}
+      />
       <StudyForm
         client={client}
         organizationId={organizationId}
