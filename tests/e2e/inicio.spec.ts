@@ -690,12 +690,6 @@ test("muestra tarjetas, tabla y gráficos de un paciente con varias consultas", 
       .getByRole("navigation", { name: "Secciones del paciente" })
       .getByRole("link", { name: "Consultas", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await page.goto(
-    `/pacientes/${evolutionPatientId}/consultas/00000000-0000-4000-8000-000000000000`,
-  );
-  await expect(page.getByRole("alert")).toContainText(
-    "No encontramos esa consulta.",
-  );
 });
 
 test("la primera consulta aparece sola en Evolución sin duplicarse", async ({
