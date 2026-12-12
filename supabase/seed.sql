@@ -58,3 +58,17 @@ values
   ('sintetico-02', 'Paciente de prueba 02'),
   ('sintetico-03', 'Paciente de prueba 03')
 on conflict (id) do nothing;
+
+-- Fichas administrativas locales sin datos reales. Los casos históricos permanecen en legacy.
+insert into public.patients (
+  id, organization_id, first_name, last_name, birth_date, responsible_professional_id, created_by
+)
+select
+  synthetic.id, '212a2983-fe35-47ff-8cdc-bb7b69200328', synthetic.first_name, 'Sintético',
+  synthetic.birth_date, 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b', 'b6d789f5-8684-4e9c-971f-fce3f4a11a1b'
+from (values
+  ('e4fa956e-df74-4fbf-b1ec-4dad42d5b001'::uuid, 'Paciente Uno', date '1990-01-01'),
+  ('e4fa956e-df74-4fbf-b1ec-4dad42d5b002'::uuid, 'Paciente Dos', date '2008-12-12'),
+  ('e4fa956e-df74-4fbf-b1ec-4dad42d5b003'::uuid, 'Paciente Tres', date '1982-02-14')
+) as synthetic(id, first_name, birth_date)
+on conflict (id) do nothing;

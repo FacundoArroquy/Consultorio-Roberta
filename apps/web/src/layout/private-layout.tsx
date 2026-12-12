@@ -59,7 +59,7 @@ function SectionLinks({
         <li key={path}>
           <NavLink
             to={path}
-            end
+            end={path !== "/pacientes"}
             title={title}
             onClick={onNavigate}
             className={({ isActive }) =>
@@ -140,16 +140,23 @@ export function PrivateLayout({
     ({ path }) => path === location.pathname.replace(/\/$/, ""),
   );
   const title =
-    section?.path === startSection.path
-      ? "Consultorio NutriFree"
-      : (section?.title ?? "Página no disponible");
+    location.pathname === "/pacientes/nuevo"
+      ? "Nuevo paciente"
+      : /^\/pacientes\/[^/]+\/ficha\/?$/.test(location.pathname)
+        ? "Ficha administrativa"
+        : location.pathname === "/salir"
+          ? "Cerrar sesión"
+          : section?.path === startSection.path
+            ? "Consultorio NutriFree"
+            : (section?.title ?? "Página no disponible");
   const showResources = organization.role !== "administrativo";
 
   useEffect(() => {
-    document.title = section
-      ? `${section.title} · Consultorio NutriFree`
-      : "Página no disponible · Consultorio NutriFree";
-  }, [section]);
+    document.title =
+      title === "Consultorio NutriFree"
+        ? title
+        : `${title} · Consultorio NutriFree`;
+  }, [title]);
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {

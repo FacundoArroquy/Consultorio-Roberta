@@ -2,17 +2,21 @@ import { Button, Dialog } from "@nutrifree/ui";
 import { useCallback, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router";
 
-export function useUnsavedChanges(dirty: boolean) {
-  const blocker = useBlocker(dirty);
+export function useUnsavedChanges(dirty: boolean, canLeave?: () => boolean) {
+  const shouldBlock = useCallback(
+    () => dirty && !canLeave?.(),
+    [dirty, canLeave],
+  );
+  const blocker = useBlocker(shouldBlock);
   useBeforeUnload(
     useCallback(
       (event) => {
-        if (dirty) {
+        if (shouldBlock()) {
           event.preventDefault();
           event.returnValue = "";
         }
       },
-      [dirty],
+      [shouldBlock],
     ),
   );
   return blocker;

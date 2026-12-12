@@ -178,6 +178,39 @@ test("el menú de 360 px se puede abrir, cerrar y navegar sin desplazamiento hor
   );
 });
 
+test("crea un paciente sin DNI, con confirmación y protección de cambios", async ({
+  page,
+}) => {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("Falta la cuenta sintética.");
+
+  await page.goto("/pacientes/nuevo");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, password);
+  await expect(
+    page.getByRole("heading", { name: "Nuevo paciente" }),
+  ).toBeVisible();
+  await page.getByLabel("Nombre (obligatorio)", { exact: true }).fill("Caso");
+  await page.getByLabel("Apellido").fill("Sintético");
+  await page.getByLabel("Fecha de nacimiento").fill("12/12/2008");
+  await expect(page.getByText(/Edad calculada:/)).toBeVisible();
+  await page.getByRole("link", { name: "Cancelar" }).click();
+  const warning = page.getByRole("dialog", {
+    name: "Tenés cambios sin guardar",
+  });
+  await expect(warning).toBeVisible();
+  await warning.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(
+    page.getByLabel("Nombre (obligatorio)", { exact: true }),
+  ).toHaveValue("Caso");
+  await page.getByRole("button", { name: "Guardar y abrir ficha" }).click();
+
+  await expect(page).toHaveURL(/\/pacientes\/[0-9a-f-]{36}\/ficha$/);
+  await expect(
+    page.getByRole("heading", { name: "Caso Sintético" }),
+  ).toBeVisible();
+  await expect(page.getByText("Paciente creado.")).toBeVisible();
+});
 test("recupera la contraseña mediante el correo de Supabase Auth", async ({
   page,
   request,
