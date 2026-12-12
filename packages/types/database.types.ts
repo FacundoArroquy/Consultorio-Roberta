@@ -751,6 +751,102 @@ export type Database = {
           },
         ]
       }
+      documents: {
+        Row: {
+          archived_at: string | null
+          confirmed_at: string | null
+          consultation_id: string
+          created_at: string
+          created_by: string
+          document_date: string
+          document_type: string
+          id: string
+          mime_type: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          storage_bucket: string
+          storage_path: string
+          title: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          confirmed_at?: string | null
+          consultation_id: string
+          created_at?: string
+          created_by?: string
+          document_date: string
+          document_type?: string
+          id?: string
+          mime_type: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          storage_bucket?: string
+          storage_path: string
+          title: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          confirmed_at?: string | null
+          consultation_id?: string
+          created_at?: string
+          created_by?: string
+          document_date?: string
+          document_type?: string
+          id?: string
+          mime_type?: string
+          organization_id?: string
+          patient_id?: string
+          size_bytes?: number
+          storage_bucket?: string
+          storage_path?: string
+          title?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "documents_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "documents_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "documents_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_histories: {
         Row: {
           archived_at: string | null
@@ -1719,6 +1815,23 @@ export type Database = {
         }
         Returns: string
       }
+      confirmar_adjunto_consulta: {
+        Args: { p_document_id: string }
+        Returns: string
+      }
+      corregir_registro: {
+        Args: {
+          p_changes: Json
+          p_reason: string
+          p_record_id: string
+          p_table: string
+        }
+        Returns: string
+      }
+      finalizar_consulta: {
+        Args: { p_consultation_id: string }
+        Returns: string
+      }
       guardar_consulta: {
         Args: {
           p_content: Json
@@ -1756,6 +1869,16 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      registrar_adjunto_consulta: {
+        Args: {
+          p_consultation_id: string
+          p_id: string
+          p_mime: string
+          p_size: number
+          p_title: string
+        }
+        Returns: string
       }
     }
     Enums: {
