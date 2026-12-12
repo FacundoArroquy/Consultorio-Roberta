@@ -1382,12 +1382,13 @@ export type Database = {
         Row: {
           archived_at: string | null
           confirmed_at: string | null
-          consultation_id: string
+          consultation_id: string | null
           created_at: string
           created_by: string
           document_date: string
           document_type: string
           id: string
+          laboratory_study_id: string | null
           mime_type: string
           organization_id: string
           patient_id: string
@@ -1401,12 +1402,13 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           confirmed_at?: string | null
-          consultation_id: string
+          consultation_id?: string | null
           created_at?: string
           created_by?: string
           document_date: string
           document_type?: string
           id?: string
+          laboratory_study_id?: string | null
           mime_type: string
           organization_id: string
           patient_id: string
@@ -1420,12 +1422,13 @@ export type Database = {
         Update: {
           archived_at?: string | null
           confirmed_at?: string | null
-          consultation_id?: string
+          consultation_id?: string | null
           created_at?: string
           created_by?: string
           document_date?: string
           document_type?: string
           id?: string
+          laboratory_study_id?: string | null
           mime_type?: string
           organization_id?: string
           patient_id?: string
@@ -1443,6 +1446,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_laboratory_study_fkey"
+            columns: ["patient_id", "laboratory_study_id"]
+            isOneToOne: false
+            referencedRelation: "laboratory_studies"
+            referencedColumns: ["patient_id", "id"]
           },
           {
             foreignKeyName: "documents_organization_id_patient_id_fkey"
@@ -2871,6 +2881,16 @@ export type Database = {
           p_id: string
           p_mime: string
           p_size: number
+          p_title: string
+        }
+        Returns: string
+      }
+      registrar_adjunto_estudio: {
+        Args: {
+          p_id: string
+          p_mime: string
+          p_size: number
+          p_study_id: string
           p_title: string
         }
         Returns: string
