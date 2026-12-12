@@ -9,6 +9,356 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      anthropometry_assessments: {
+        Row: {
+          activity_level: string | null
+          age_years_at_assessment: number | null
+          archived_at: string | null
+          assessed_on: string
+          bmi: number | null
+          calibration: string | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          equipment: string | null
+          evaluation_number: number | null
+          finalized_at: string | null
+          finalized_by: string | null
+          id: string
+          measurer_name: string | null
+          menstruation: string | null
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          position: string | null
+          recorder_name: string | null
+          sport: string | null
+          status: string
+          subject_number: string | null
+          sum_6_skinfolds_mm: number | null
+          sum_8_skinfolds_mm: number | null
+          technical_quality: string | null
+          updated_at: string | null
+          updated_by: string | null
+          waist_hip_ratio: number | null
+        }
+        Insert: {
+          activity_level?: string | null
+          age_years_at_assessment?: number | null
+          archived_at?: string | null
+          assessed_on: string
+          bmi?: number | null
+          calibration?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          equipment?: string | null
+          evaluation_number?: number | null
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          measurer_name?: string | null
+          menstruation?: string | null
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          position?: string | null
+          recorder_name?: string | null
+          sport?: string | null
+          status?: string
+          subject_number?: string | null
+          sum_6_skinfolds_mm?: number | null
+          sum_8_skinfolds_mm?: number | null
+          technical_quality?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          waist_hip_ratio?: number | null
+        }
+        Update: {
+          activity_level?: string | null
+          age_years_at_assessment?: number | null
+          archived_at?: string | null
+          assessed_on?: string
+          bmi?: number | null
+          calibration?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          equipment?: string | null
+          evaluation_number?: number | null
+          finalized_at?: string | null
+          finalized_by?: string | null
+          id?: string
+          measurer_name?: string | null
+          menstruation?: string | null
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          position?: string | null
+          recorder_name?: string | null
+          sport?: string | null
+          status?: string
+          subject_number?: string | null
+          sum_6_skinfolds_mm?: number | null
+          sum_8_skinfolds_mm?: number | null
+          technical_quality?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          waist_hip_ratio?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anthropometry_assessments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anthropometry_assessments_finalized_by_fkey"
+            columns: ["finalized_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anthropometry_assessments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_assessments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_assessments_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_assessments_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "anthropometry_assessments_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      anthropometry_measurements: {
+        Row: {
+          archived_at: string | null
+          assessment_id: string
+          created_at: string
+          created_by: string
+          final_value: number | null
+          id: string
+          measurement_kind: string | null
+          organization_id: string
+          patient_id: string
+          selection_procedure: string | null
+          site: string
+          unit: string | null
+          updated_at: string | null
+          updated_by: string | null
+          value_1: number | null
+          value_2: number | null
+          value_3: number | null
+        }
+        Insert: {
+          archived_at?: string | null
+          assessment_id: string
+          created_at?: string
+          created_by?: string
+          final_value?: number | null
+          id?: string
+          measurement_kind?: string | null
+          organization_id: string
+          patient_id: string
+          selection_procedure?: string | null
+          site: string
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          value_1?: number | null
+          value_2?: number | null
+          value_3?: number | null
+        }
+        Update: {
+          archived_at?: string | null
+          assessment_id?: string
+          created_at?: string
+          created_by?: string
+          final_value?: number | null
+          id?: string
+          measurement_kind?: string | null
+          organization_id?: string
+          patient_id?: string
+          selection_procedure?: string | null
+          site?: string
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          value_1?: number | null
+          value_2?: number | null
+          value_3?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anthropometry_measurements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anthropometry_measurements_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_measurements_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_measurements_patient_id_assessment_id_fkey"
+            columns: ["patient_id", "assessment_id"]
+            isOneToOne: false
+            referencedRelation: "anthropometry_assessments"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_measurements_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      anthropometry_results: {
+        Row: {
+          archived_at: string | null
+          assessment_id: string
+          calculation_method_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          inputs_snapshot: Json | null
+          method_name: string | null
+          method_version: string
+          observations: string | null
+          organization_id: string
+          origin: string
+          patient_id: string
+          result_type: string
+          site: string | null
+          source: string | null
+          unit: string
+          updated_at: string | null
+          updated_by: string | null
+          value: number
+        }
+        Insert: {
+          archived_at?: string | null
+          assessment_id: string
+          calculation_method_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inputs_snapshot?: Json | null
+          method_name?: string | null
+          method_version: string
+          observations?: string | null
+          organization_id: string
+          origin: string
+          patient_id: string
+          result_type: string
+          site?: string | null
+          source?: string | null
+          unit: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: number
+        }
+        Update: {
+          archived_at?: string | null
+          assessment_id?: string
+          calculation_method_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inputs_snapshot?: Json | null
+          method_name?: string | null
+          method_version?: string
+          observations?: string | null
+          organization_id?: string
+          origin?: string
+          patient_id?: string
+          result_type?: string
+          site?: string | null
+          source?: string | null
+          unit?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anthropometry_results_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anthropometry_results_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_results_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_results_patient_id_assessment_id_fkey"
+            columns: ["patient_id", "assessment_id"]
+            isOneToOne: false
+            referencedRelation: "anthropometry_assessments"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_results_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -2105,6 +2455,10 @@ export type Database = {
           p_record_id: string
           p_table: string
         }
+        Returns: string
+      }
+      finalizar_antropometria: {
+        Args: { p_assessment_id: string }
         Returns: string
       }
       finalizar_consulta: {
