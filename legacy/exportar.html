@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Exportar datos del prototipo · Consultorio</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <main class="main" style="max-width:48rem;margin:0 auto;padding:1rem">
+    <h1>Exportar datos del prototipo</h1>
+    <div class="card">
+      <p><b>Este archivo contiene datos reales de pacientes.</b> Guardalo en un lugar privado, fuera del repositorio, y no lo subas ni lo mandes por chat o mail. Esta página no envía nada a ningún lado: solo lee y arma un archivo en tu computadora.</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Datos de este navegador</h2>
+      <p class="notice">Pacientes, consultas, turnos y archivos de estudios que se cargaron desde este navegador.</p>
+      <label><input type="checkbox" id="includeFiles"> Incluir los archivos de estudios (el archivo puede pesar mucho)</label>
+      <div class="actions"><button type="button" id="readBrowser">Leer este navegador</button></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Datos de la nube (opcional)</h2>
+      <p class="notice">Si el prototipo guardó datos en Supabase, pegá la URL del proyecto y la clave pública (anon). No se guardan en ningún lado.</p>
+      <div class="field"><label for="remoteUrl">URL del proyecto</label><input id="remoteUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>
+      <div class="field"><label for="remoteKey">Clave pública (anon)</label><input id="remoteKey" type="password" autocomplete="off"></div>
+      <div class="actions"><button type="button" id="readRemote">Leer la nube</button></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Revisar y descargar</h2>
+      <p id="status" role="status" class="notice">Todavía no leíste nada.</p>
+      <table class="table-wrap" id="summary" hidden><tbody></tbody></table>
+      <div class="actions"><button type="button" id="download" disabled>Descargar el archivo</button></div>
+    </div>
+  </main>
+  <script type="module" src="assets/exportar.js"></script>
+</body>
+</html>

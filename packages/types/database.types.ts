@@ -254,6 +254,80 @@ export type Database = {
           },
         ]
       }
+      anthropometry_report_versions: {
+        Row: {
+          assessment_id: string
+          checksum_sha256: string
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket: string
+          storage_path: string
+          version_number: number
+        }
+        Insert: {
+          assessment_id: string
+          checksum_sha256: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket?: string
+          storage_path: string
+          version_number: number
+        }
+        Update: {
+          assessment_id?: string
+          checksum_sha256?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          patient_id?: string
+          size_bytes?: number
+          snapshot?: Json
+          storage_bucket?: string
+          storage_path?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anthropometry_report_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anthropometry_report_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_report_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_report_versions_patient_id_assessment_id_fkey"
+            columns: ["patient_id", "assessment_id"]
+            isOneToOne: false
+            referencedRelation: "anthropometry_assessments"
+            referencedColumns: ["patient_id", "id"]
+          },
+        ]
+      }
       anthropometry_results: {
         Row: {
           archived_at: string | null
@@ -330,6 +404,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "anthropometry_results_method_fk"
+            columns: ["calculation_method_id"]
+            isOneToOne: false
+            referencedRelation: "calculation_methods"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "anthropometry_results_organization_id_patient_id_fkey"
             columns: ["organization_id", "patient_id"]
             isOneToOne: false
@@ -352,6 +433,93 @@ export type Database = {
           },
           {
             foreignKeyName: "anthropometry_results_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appointments: {
+        Row: {
+          appointment_type: string
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          ends_at: string
+          id: string
+          notes: string | null
+          organization_id: string
+          patient_id: string
+          professional_id: string
+          starts_at: string
+          status: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          appointment_type: string
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          ends_at: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          patient_id: string
+          professional_id: string
+          starts_at: string
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          appointment_type?: string
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          ends_at?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          patient_id?: string
+          professional_id?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "appointments_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "appointments_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -653,6 +821,110 @@ export type Database = {
           },
           {
             foreignKeyName: "body_measurements_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calculation_methods: {
+        Row: {
+          approved_by: string | null
+          approved_on: string | null
+          archived_at: string | null
+          author: string | null
+          code: string
+          coefficients: Json | null
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          organization_id: string
+          population: string | null
+          precision_notes: string | null
+          publication: string | null
+          restrictions: string | null
+          status: string
+          units: Json | null
+          updated_at: string | null
+          updated_by: string | null
+          variables: Json | null
+          version: string
+          year: number | null
+        }
+        Insert: {
+          approved_by?: string | null
+          approved_on?: string | null
+          archived_at?: string | null
+          author?: string | null
+          code: string
+          coefficients?: Json | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+          organization_id: string
+          population?: string | null
+          precision_notes?: string | null
+          publication?: string | null
+          restrictions?: string | null
+          status?: string
+          units?: Json | null
+          updated_at?: string | null
+          updated_by?: string | null
+          variables?: Json | null
+          version: string
+          year?: number | null
+        }
+        Update: {
+          approved_by?: string | null
+          approved_on?: string | null
+          archived_at?: string | null
+          author?: string | null
+          code?: string
+          coefficients?: Json | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          population?: string | null
+          precision_notes?: string | null
+          publication?: string | null
+          restrictions?: string | null
+          status?: string
+          units?: Json | null
+          updated_at?: string | null
+          updated_by?: string | null
+          variables?: Json | null
+          version?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calculation_methods_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calculation_methods_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calculation_methods_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calculation_methods_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1308,59 +1580,74 @@ export type Database = {
         Row: {
           archived_at: string | null
           confirmed_at: string | null
-          consultation_id: string
+          consultation_id: string | null
           created_at: string
           created_by: string
+          delivered_at: string | null
           document_date: string
           document_type: string
           id: string
+          laboratory_study_id: string | null
           mime_type: string
+          observations: string | null
           organization_id: string
           patient_id: string
+          previous_version_id: string | null
           size_bytes: number
           storage_bucket: string
           storage_path: string
           title: string
           updated_at: string | null
           updated_by: string | null
+          version_number: number
         }
         Insert: {
           archived_at?: string | null
           confirmed_at?: string | null
-          consultation_id: string
+          consultation_id?: string | null
           created_at?: string
           created_by?: string
+          delivered_at?: string | null
           document_date: string
           document_type?: string
           id?: string
+          laboratory_study_id?: string | null
           mime_type: string
+          observations?: string | null
           organization_id: string
           patient_id: string
+          previous_version_id?: string | null
           size_bytes: number
           storage_bucket?: string
           storage_path: string
           title: string
           updated_at?: string | null
           updated_by?: string | null
+          version_number?: number
         }
         Update: {
           archived_at?: string | null
           confirmed_at?: string | null
-          consultation_id?: string
+          consultation_id?: string | null
           created_at?: string
           created_by?: string
+          delivered_at?: string | null
           document_date?: string
           document_type?: string
           id?: string
+          laboratory_study_id?: string | null
           mime_type?: string
+          observations?: string | null
           organization_id?: string
           patient_id?: string
+          previous_version_id?: string | null
           size_bytes?: number
           storage_bucket?: string
           storage_path?: string
           title?: string
           updated_at?: string | null
           updated_by?: string | null
+          version_number?: number
         }
         Relationships: [
           {
@@ -1369,6 +1656,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_laboratory_study_fkey"
+            columns: ["patient_id", "laboratory_study_id"]
+            isOneToOne: false
+            referencedRelation: "laboratory_studies"
+            referencedColumns: ["patient_id", "id"]
           },
           {
             foreignKeyName: "documents_organization_id_patient_id_fkey"
@@ -1397,6 +1691,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_patient_evolution"
             referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "documents_previous_version_id_fkey"
+            columns: ["previous_version_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "documents_updated_by_fkey"
@@ -1481,6 +1782,301 @@ export type Database = {
           },
           {
             foreignKeyName: "family_histories_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laboratory_analytes: {
+        Row: {
+          archived_at: string | null
+          calculation_method_id: string | null
+          category: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          default_unit: string | null
+          id: string
+          is_custom: boolean
+          is_derived: boolean
+          name: string
+          organization_id: string
+          result_kind: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          category?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          default_unit?: string | null
+          id?: string
+          is_custom?: boolean
+          is_derived?: boolean
+          name: string
+          organization_id: string
+          result_kind: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          category?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          default_unit?: string | null
+          id?: string
+          is_custom?: boolean
+          is_derived?: boolean
+          name?: string
+          organization_id?: string
+          result_kind?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_analytes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_analytes_method_fk"
+            columns: ["calculation_method_id"]
+            isOneToOne: false
+            referencedRelation: "calculation_methods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_analytes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_analytes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laboratory_results: {
+        Row: {
+          analyte_id: string
+          analytical_method: string | null
+          archived_at: string | null
+          calculation_method_id: string | null
+          comparator: string | null
+          created_at: string
+          created_by: string
+          id: string
+          numeric_value: number | null
+          observations: string | null
+          organization_id: string
+          origin: string
+          patient_id: string
+          qualitative_value: string | null
+          reference_high: number | null
+          reference_low: number | null
+          reference_text: string | null
+          study_id: string
+          unit: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          analyte_id: string
+          analytical_method?: string | null
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          comparator?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          numeric_value?: number | null
+          observations?: string | null
+          organization_id: string
+          origin?: string
+          patient_id: string
+          qualitative_value?: string | null
+          reference_high?: number | null
+          reference_low?: number | null
+          reference_text?: string | null
+          study_id: string
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          analyte_id?: string
+          analytical_method?: string | null
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          comparator?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          numeric_value?: number | null
+          observations?: string | null
+          organization_id?: string
+          origin?: string
+          patient_id?: string
+          qualitative_value?: string | null
+          reference_high?: number | null
+          reference_low?: number | null
+          reference_text?: string | null
+          study_id?: string
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_results_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_organization_id_analyte_id_fkey"
+            columns: ["organization_id", "analyte_id"]
+            isOneToOne: false
+            referencedRelation: "laboratory_analytes"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_patient_id_study_id_fkey"
+            columns: ["patient_id", "study_id"]
+            isOneToOne: false
+            referencedRelation: "laboratory_studies"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laboratory_studies: {
+        Row: {
+          archived_at: string | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          extracted_on: string
+          id: string
+          laboratory_name: string | null
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          reported_on: string | null
+          requesting_professional: string | null
+          study_type: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          extracted_on: string
+          id?: string
+          laboratory_name?: string | null
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          reported_on?: string | null
+          requesting_professional?: string | null
+          study_type?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          extracted_on?: string
+          id?: string
+          laboratory_name?: string | null
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          reported_on?: string | null
+          requesting_professional?: string | null
+          study_type?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_studies_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1635,6 +2231,180 @@ export type Database = {
         }
         Relationships: []
       }
+      library_resources: {
+        Row: {
+          archived_at: string | null
+          author: string | null
+          category: string
+          created_at: string
+          created_by: string
+          description: string | null
+          external_url: string | null
+          id: string
+          license_notes: string | null
+          no_patient_data_confirmed: boolean
+          organization_id: string
+          reference: string | null
+          storage_path: string | null
+          tags: string[]
+          title: string
+          updated_at: string | null
+          updated_by: string | null
+          year: number | null
+        }
+        Insert: {
+          archived_at?: string | null
+          author?: string | null
+          category: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          license_notes?: string | null
+          no_patient_data_confirmed?: boolean
+          organization_id: string
+          reference?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string | null
+          updated_by?: string | null
+          year?: number | null
+        }
+        Update: {
+          archived_at?: string | null
+          author?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          license_notes?: string | null
+          no_patient_data_confirmed?: boolean
+          organization_id?: string
+          reference?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_resources_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "library_resources_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "library_resources_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_templates: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          created_at: string
+          created_by: string
+          energy_kcal_day: number | null
+          id: string
+          name: string
+          objective: string | null
+          organization_id: string
+          parent_template_id: string | null
+          preferences: string | null
+          restrictions: string | null
+          storage_path: string | null
+          tags: string[]
+          updated_at: string | null
+          updated_by: string | null
+          version_number: number
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_day?: number | null
+          id?: string
+          name: string
+          objective?: string | null
+          organization_id: string
+          parent_template_id?: string | null
+          preferences?: string | null
+          restrictions?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_day?: number | null
+          id?: string
+          name?: string
+          objective?: string | null
+          organization_id?: string
+          parent_template_id?: string | null
+          preferences?: string | null
+          restrictions?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_templates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_templates_organization_id_parent_template_id_fkey"
+            columns: ["organization_id", "parent_template_id"]
+            isOneToOne: false
+            referencedRelation: "meal_templates"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "meal_templates_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medications: {
         Row: {
           archived_at: string | null
@@ -1728,6 +2498,282 @@ export type Database = {
           },
           {
             foreignKeyName: "medications_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nutrition_plan_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          archived_at: string | null
+          carbs_g_day: number | null
+          complementary_menu: string | null
+          created_at: string
+          created_by: string
+          delivered_at: string | null
+          delivered_by: string | null
+          delivered_document_id: string | null
+          energy_kcal_day: number | null
+          exchanges_distribution: string | null
+          exchanges_document_id: string | null
+          external_pdf_document_id: string | null
+          fat_g_day: number | null
+          food_guide: string | null
+          id: string
+          indications: string | null
+          meal_template_id: string | null
+          objective: string | null
+          organization_id: string
+          patient_id: string
+          plan_date: string
+          plan_id: string
+          protein_g_day: number | null
+          replaced_by_version_id: string | null
+          status: string
+          updated_at: string | null
+          updated_by: string | null
+          version_number: number
+          weekly_menu_id: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          archived_at?: string | null
+          carbs_g_day?: number | null
+          complementary_menu?: string | null
+          created_at?: string
+          created_by?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
+          delivered_document_id?: string | null
+          energy_kcal_day?: number | null
+          exchanges_distribution?: string | null
+          exchanges_document_id?: string | null
+          external_pdf_document_id?: string | null
+          fat_g_day?: number | null
+          food_guide?: string | null
+          id?: string
+          indications?: string | null
+          meal_template_id?: string | null
+          objective?: string | null
+          organization_id: string
+          patient_id: string
+          plan_date: string
+          plan_id: string
+          protein_g_day?: number | null
+          replaced_by_version_id?: string | null
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+          weekly_menu_id?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          archived_at?: string | null
+          carbs_g_day?: number | null
+          complementary_menu?: string | null
+          created_at?: string
+          created_by?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
+          delivered_document_id?: string | null
+          energy_kcal_day?: number | null
+          exchanges_distribution?: string | null
+          exchanges_document_id?: string | null
+          external_pdf_document_id?: string | null
+          fat_g_day?: number | null
+          food_guide?: string | null
+          id?: string
+          indications?: string | null
+          meal_template_id?: string | null
+          objective?: string | null
+          organization_id?: string
+          patient_id?: string
+          plan_date?: string
+          plan_id?: string
+          protein_g_day?: number | null
+          replaced_by_version_id?: string | null
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+          weekly_menu_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_plan_versions_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_delivered_by_fkey"
+            columns: ["delivered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_delivered_document_id_fkey"
+            columns: ["patient_id", "delivered_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_exchanges_document_id_fkey"
+            columns: ["patient_id", "exchanges_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_external_pdf_document_i_fkey"
+            columns: ["patient_id", "external_pdf_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_plan_id_fkey"
+            columns: ["patient_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "nutrition_plans"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_replaced_by_version_id_fkey"
+            columns: ["replaced_by_version_id"]
+            isOneToOne: false
+            referencedRelation: "nutrition_plan_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_template_fk"
+            columns: ["meal_template_id"]
+            isOneToOne: false
+            referencedRelation: "meal_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_weekly_menu_fk"
+            columns: ["weekly_menu_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_menus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nutrition_plans: {
+        Row: {
+          archived_at: string | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          patient_id: string
+          title: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id: string
+          patient_id: string
+          title: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          patient_id?: string
+          title?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -2203,6 +3249,220 @@ export type Database = {
           },
         ]
       }
+      recipe_ingredients: {
+        Row: {
+          id: string
+          ingredient_name: string
+          notes: string | null
+          organization_id: string
+          position: number
+          quantity: number | null
+          recipe_id: string
+          unit: string | null
+        }
+        Insert: {
+          id?: string
+          ingredient_name: string
+          notes?: string | null
+          organization_id: string
+          position: number
+          quantity?: number | null
+          recipe_id: string
+          unit?: string | null
+        }
+        Update: {
+          id?: string
+          ingredient_name?: string
+          notes?: string | null
+          organization_id?: string
+          position?: number
+          quantity?: number | null
+          recipe_id?: string
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_organization_id_recipe_id_fkey"
+            columns: ["organization_id", "recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          allergens: string[]
+          archived_at: string | null
+          carbs_g_per_serving: number | null
+          created_at: string
+          created_by: string
+          energy_kcal_per_serving: number | null
+          fat_g_per_serving: number | null
+          fiber_g_per_serving: number | null
+          id: string
+          name: string
+          nutrition_source: string | null
+          nutrition_validated: boolean
+          organization_id: string
+          photo_paths: string[]
+          procedure: string | null
+          protein_g_per_serving: number | null
+          recipe_scope: string
+          restrictions: string[]
+          servings: number | null
+          storage_instructions: string | null
+          tags: string[]
+          updated_at: string | null
+          updated_by: string | null
+          yield_quantity: number | null
+          yield_unit: string | null
+        }
+        Insert: {
+          allergens?: string[]
+          archived_at?: string | null
+          carbs_g_per_serving?: number | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_per_serving?: number | null
+          fat_g_per_serving?: number | null
+          fiber_g_per_serving?: number | null
+          id?: string
+          name: string
+          nutrition_source?: string | null
+          nutrition_validated?: boolean
+          organization_id: string
+          photo_paths?: string[]
+          procedure?: string | null
+          protein_g_per_serving?: number | null
+          recipe_scope?: string
+          restrictions?: string[]
+          servings?: number | null
+          storage_instructions?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          yield_quantity?: number | null
+          yield_unit?: string | null
+        }
+        Update: {
+          allergens?: string[]
+          archived_at?: string | null
+          carbs_g_per_serving?: number | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_per_serving?: number | null
+          fat_g_per_serving?: number | null
+          fiber_g_per_serving?: number | null
+          id?: string
+          name?: string
+          nutrition_source?: string | null
+          nutrition_validated?: boolean
+          organization_id?: string
+          photo_paths?: string[]
+          procedure?: string | null
+          protein_g_per_serving?: number | null
+          recipe_scope?: string
+          restrictions?: string[]
+          servings?: number | null
+          storage_instructions?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          yield_quantity?: number | null
+          yield_unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_versions: {
+        Row: {
+          checksum_sha256: string
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          patient_id: string
+          report_type: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket: string
+          storage_path: string
+          version_number: number
+        }
+        Insert: {
+          checksum_sha256: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id: string
+          patient_id: string
+          report_type: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket?: string
+          storage_path: string
+          version_number: number
+        }
+        Update: {
+          checksum_sha256?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          patient_id?: string
+          report_type?: string
+          size_bytes?: number
+          snapshot?: Json
+          storage_bucket?: string
+          storage_path?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "report_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       supplements: {
         Row: {
           archived_at: string | null
@@ -2303,8 +3563,210 @@ export type Database = {
           },
         ]
       }
+      weekly_menu_items: {
+        Row: {
+          created_at: string
+          created_by: string
+          day_of_week: number
+          id: string
+          ingredients: string | null
+          meal_type: string
+          notes: string | null
+          organization_id: string
+          preparation: string | null
+          updated_at: string | null
+          updated_by: string | null
+          weekly_menu_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          day_of_week: number
+          id?: string
+          ingredients?: string | null
+          meal_type: string
+          notes?: string | null
+          organization_id: string
+          preparation?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          weekly_menu_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          day_of_week?: number
+          id?: string
+          ingredients?: string | null
+          meal_type?: string
+          notes?: string | null
+          organization_id?: string
+          preparation?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          weekly_menu_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_menu_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_menu_items_organization_id_weekly_menu_id_fkey"
+            columns: ["organization_id", "weekly_menu_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_menus"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "weekly_menu_items_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_menus: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          created_at: string
+          created_by: string
+          hide_quantities: boolean
+          id: string
+          name: string
+          notes: string | null
+          organization_id: string
+          tags: string[]
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          hide_quantities?: boolean
+          id?: string
+          name: string
+          notes?: string | null
+          organization_id: string
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          hide_quantities?: boolean
+          id?: string
+          name?: string
+          notes?: string | null
+          organization_id?: string
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_menus_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_menus_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_menus_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
+      audit_log_summary: {
+        Row: {
+          action: string | null
+          actor_id: string | null
+          changed_columns: string[] | null
+          id: string | null
+          occurred_at: string | null
+          organization_id: string | null
+          patient_id: string | null
+          reason: string | null
+          record_id: string | null
+          table_name: string | null
+        }
+        Insert: {
+          action?: string | null
+          actor_id?: string | null
+          changed_columns?: string[] | null
+          id?: string | null
+          occurred_at?: string | null
+          organization_id?: string | null
+          patient_id?: string | null
+          reason?: string | null
+          record_id?: string | null
+          table_name?: string | null
+        }
+        Update: {
+          action?: string | null
+          actor_id?: string | null
+          changed_columns?: string[] | null
+          id?: string | null
+          occurred_at?: string | null
+          organization_id?: string | null
+          patient_id?: string | null
+          reason?: string | null
+          record_id?: string | null
+          table_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_logs_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "audit_logs_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       v_goal_progress: {
         Row: {
           distance: number | null
@@ -2408,6 +3870,7 @@ export type Database = {
       }
     }
     Functions: {
+      aprobar_metodo: { Args: { p_method_id: string }; Returns: string }
       buscar_duplicados_paciente: {
         Args: {
           p_birth_date: string
@@ -2431,6 +3894,14 @@ export type Database = {
           p_organization_id: string
           p_patient_id: string
         }
+        Returns: string
+      }
+      cambiar_estado_metodo: {
+        Args: { p_method_id: string; p_status: string }
+        Returns: string
+      }
+      cambiar_estado_plan: {
+        Args: { p_status: string; p_version_id: string }
         Returns: string
       }
       cerrar_tratamiento: {
@@ -2457,6 +3928,10 @@ export type Database = {
         }
         Returns: string
       }
+      exportar_historia_clinica: {
+        Args: { p_patient_id: string }
+        Returns: Json
+      }
       finalizar_antropometria: {
         Args: { p_assessment_id: string }
         Returns: string
@@ -2474,6 +3949,10 @@ export type Database = {
           p_patient_id: string
         }
         Returns: string
+      }
+      guardar_ingredientes_receta: {
+        Args: { p_items: Json; p_recipe_id: string }
+        Returns: number
       }
       listar_pacientes: {
         Args: {
@@ -2503,12 +3982,26 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      marcar_plan_entregado: {
+        Args: { p_document_id: string; p_version_id: string }
+        Returns: string
+      }
       registrar_adjunto_consulta: {
         Args: {
           p_consultation_id: string
           p_id: string
           p_mime: string
           p_size: number
+          p_title: string
+        }
+        Returns: string
+      }
+      registrar_adjunto_estudio: {
+        Args: {
+          p_id: string
+          p_mime: string
+          p_size: number
+          p_study_id: string
           p_title: string
         }
         Returns: string
@@ -2522,6 +4015,44 @@ export type Database = {
           p_snapshot: Json
         }
         Returns: number
+      }
+      registrar_informe: {
+        Args: {
+          p_checksum: string
+          p_id: string
+          p_patient_id: string
+          p_report_type: string
+          p_size: number
+          p_snapshot: Json
+        }
+        Returns: number
+      }
+      registrar_informe_antropometria: {
+        Args: {
+          p_assessment_id: string
+          p_checksum: string
+          p_id: string
+          p_patient_id: string
+          p_size: number
+          p_snapshot: Json
+        }
+        Returns: number
+      }
+      registrar_version_documento: {
+        Args: {
+          p_consultation_id: string
+          p_document_date: string
+          p_document_type: string
+          p_id: string
+          p_mime: string
+          p_observations: string
+          p_patient_id: string
+          p_previous_version_id: string
+          p_size: number
+          p_study_id: string
+          p_title: string
+        }
+        Returns: string
       }
     }
     Enums: {

@@ -47,6 +47,68 @@ const Carnet = lazy(() =>
   })),
 );
 
+const Anthropometry = lazy(() =>
+  import("../anthropometry/anthropometry").then((module) => ({
+    default: module.Anthropometry,
+  })),
+);
+
+const Laboratory = lazy(() =>
+  import("../laboratory/laboratory").then((module) => ({
+    default: module.Laboratory,
+  })),
+);
+
+const Documents = lazy(() =>
+  import("../documents/documents").then((module) => ({
+    default: module.Documents,
+  })),
+);
+
+const Plans = lazy(() =>
+  import("../plans/plans").then((module) => ({ default: module.Plans })),
+);
+
+const Calendar = lazy(() =>
+  import("../calendar/calendar").then((module) => ({
+    default: module.Calendar,
+  })),
+);
+
+const Dashboard = lazy(() =>
+  import("../home/dashboard").then((module) => ({ default: module.Dashboard })),
+);
+
+const Templates = lazy(() =>
+  import("../templates/templates").then((module) => ({
+    default: module.Templates,
+  })),
+);
+
+const Menus = lazy(() =>
+  import("../menus/menus").then((module) => ({ default: module.Menus })),
+);
+
+const Recipes = lazy(() =>
+  import("../recipes/recipes").then((module) => ({ default: module.Recipes })),
+);
+
+const Library = lazy(() =>
+  import("../library/library").then((module) => ({ default: module.Library })),
+);
+
+const Settings = lazy(() =>
+  import("../settings/settings").then((module) => ({
+    default: module.Settings,
+  })),
+);
+
+const Exchanges = lazy(() =>
+  import("../plans/exchanges").then((module) => ({
+    default: module.Exchanges,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -282,7 +344,15 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Home
                 organization={organization.name}
                 roleLabel={roles[organization.role]}
-              />
+              >
+                <Suspense fallback={<p role="status">Cargando resumen…</p>}>
+                  <Dashboard
+                    client={client}
+                    organizationId={organization.id}
+                    role={organization.role}
+                  />
+                </Suspense>
+              </Home>
             }
           />
           <Route path="/salir" element={<SignOut onSignOut={leave} />} />
@@ -406,6 +476,74 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             )}
             {organization.role !== "administrativo" && (
               <Route
+                path="antropometria"
+                element={
+                  <Suspense
+                    fallback={<p role="status">Cargando antropometría…</p>}
+                  >
+                    <Anthropometry
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="estudios"
+                element={
+                  <Suspense fallback={<p role="status">Cargando estudios…</p>}>
+                    <Laboratory
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="documentos"
+                element={
+                  <Suspense
+                    fallback={<p role="status">Cargando documentos…</p>}
+                  >
+                    <Documents
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="intercambios"
+                element={
+                  <Suspense
+                    fallback={<p role="status">Cargando intercambios…</p>}
+                  >
+                    <Exchanges
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="planes"
+                element={
+                  <Suspense fallback={<p role="status">Cargando planes…</p>}>
+                    <Plans client={client} organizationId={organization.id} />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
                 path="carnet"
                 element={
                   <Suspense fallback={<p role="status">Cargando carnet…</p>}>
@@ -415,8 +553,86 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               />
             )}
           </Route>
+          <Route
+            path="/calendario"
+            element={
+              <Suspense fallback={<p role="status">Cargando agenda…</p>}>
+                <Calendar
+                  client={client}
+                  organizationId={organization.id}
+                  userId={access.userId}
+                />
+              </Suspense>
+            }
+          />
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/planes-base"
+              element={
+                <Suspense fallback={<p role="status">Cargando planes base…</p>}>
+                  <Templates client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/menus"
+              element={
+                <Suspense fallback={<p role="status">Cargando menús…</p>}>
+                  <Menus client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/recetas"
+              element={
+                <Suspense fallback={<p role="status">Cargando recetas…</p>}>
+                  <Recipes client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/biblioteca"
+              element={
+                <Suspense fallback={<p role="status">Cargando biblioteca…</p>}>
+                  <Library client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
+          <Route
+            path="/configuracion"
+            element={
+              <Suspense fallback={<p role="status">Cargando configuración…</p>}>
+                <Settings
+                  client={client}
+                  organizationId={organization.id}
+                  userId={access.userId}
+                  role={organization.role}
+                />
+              </Suspense>
+            }
+          />
           {availableSections(organization.role)
-            .filter((entry) => entry.path !== "/pacientes")
+            .filter(
+              (entry) =>
+                entry.path !== "/pacientes" &&
+                entry.path !== "/calendario" &&
+                entry.path !== "/configuracion" &&
+                (entry.path !== "/biblioteca" ||
+                  organization.role === "administrativo") &&
+                (entry.path !== "/recetas" ||
+                  organization.role === "administrativo") &&
+                (entry.path !== "/menus" ||
+                  organization.role === "administrativo") &&
+                (entry.path !== "/planes-base" ||
+                  organization.role === "administrativo"),
+            )
             .map((section) => (
               <Route
                 key={section.path}

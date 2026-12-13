@@ -15,7 +15,11 @@ export {
 } from "./dates";
 export { ageOnDate } from "@nutrifree/clinical-calculations";
 
-export { delta_abs, delta_pct } from "@nutrifree/clinical-calculations";
+export {
+  delta_abs,
+  delta_pct,
+  delta_pp,
+} from "@nutrifree/clinical-calculations";
 export {
   filterByDateRange,
   goalDistance,
@@ -27,3 +31,11 @@ export type {
   EvolutionReference,
   EvolutionSummary,
 } from "@nutrifree/clinical-calculations";
+
+export { missingSkinfolds } from "@nutrifree/clinical-calculations";
+export {
+  isExecutableMethod,
+  methodActions,
+  methodStatusLabels,
+} from "@nutrifree/clinical-calculations";
+export type { MethodAction } from "@nutrifree/clinical-calculations";

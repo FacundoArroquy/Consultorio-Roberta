@@ -9,3 +9,6 @@ Base Planes de alimentaacion.html
 !.env.example
 playwright-report/
 test-results/
+
+# Exportaciones del prototipo: contienen datos reales de pacientes
+consultorio-export-*.json

@@ -18,6 +18,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
+import { ReportPanel } from "../reports/report-panel";
+import { buildTableReport } from "../reports/report-model";
 import { EvolutionChart } from "./evolution-charts";
 import { useEvolutionRows } from "./evolution-data";
 import { evolutionIndicators, readingsOf } from "./evolution-indicators";
@@ -540,6 +542,44 @@ function EvolutionData({
               columns={tableColumns(rows, patientId)}
             />
           </section>
+
+          <ReportPanel
+            client={client}
+            organizationId={organizationId}
+            patientId={patientId}
+            reportType="evolucion"
+            heading="Informe de evolución (PDF)"
+            empty="Todavía no hay indicadores para incluir."
+            items={cards.map(({ indicator }) => ({
+              id: indicator.id,
+              label: indicator.label,
+            }))}
+            build={({ selected, header, patientName, generatedOn }) =>
+              buildTableReport({
+                type: "evolucion",
+                title: "Evolución",
+                header,
+                patientName,
+                generatedOn,
+                columns: rows.map((row) => formatDate(row.consultation_on)),
+                rows: evolutionIndicators
+                  .filter((indicator) => selected.includes(indicator.id))
+                  .map((indicator) => ({
+                    id: indicator.id,
+                    label: `${indicator.label} (${indicator.unit})`,
+                    cells: rows.map((row) => {
+                      const value = indicator.value(row);
+                      return value === null
+                        ? "—"
+                        : formatClinical(value, indicator.magnitude);
+                    }),
+                  })),
+                notes: [
+                  "Los valores provienen de las consultas del período seleccionado.",
+                ],
+              })
+            }
+          />
 
           {cards.length > 0 && (
             <section className="space-y-4" aria-labelledby="evolucion-graficos">

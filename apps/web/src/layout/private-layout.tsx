@@ -1,8 +1,6 @@
 import {
   Button,
-  Card,
   Dialog,
-  EmptyState,
   Input,
   formatDate,
   toLocalDate,
@@ -388,9 +386,11 @@ export function PrivateLayout({
 export function Home({
   organization,
   roleLabel,
+  children,
 }: {
   organization: string;
   roleLabel: string;
+  children?: ReactNode;
 }) {
   return (
     <div className="space-y-4">
@@ -401,14 +401,7 @@ export function Home({
         </div>
         <BuenosAiresDate />
       </div>
-      <Card>
-        <EmptyState
-          title="Actividad del consultorio"
-          icon={<CalendarDays size={24} />}
-        >
-          Acá vas a ver el resumen de turnos y de la actividad del consultorio.
-        </EmptyState>
-      </Card>
+      {children}
       <div className="grid gap-3 sm:grid-cols-2">
         <QuickLink path="/pacientes" icon={<UsersRound size={20} />}>
           Pacientes

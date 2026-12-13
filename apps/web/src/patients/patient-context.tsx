@@ -5,6 +5,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { ExportHistoryButton } from "../audit/export-history";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
 
@@ -148,12 +149,17 @@ function PatientFrame({
               </p>
             )}
           </div>
-          <Link
-            to="/pacientes"
-            className="nf-button nf-button-secondary no-underline"
-          >
-            Cambiar paciente
-          </Link>
+          <div className="flex flex-wrap items-start gap-2">
+            {!administrative && patientId && (
+              <ExportHistoryButton client={client} patientId={patientId} />
+            )}
+            <Link
+              to="/pacientes"
+              className="nf-button nf-button-secondary no-underline"
+            >
+              Cambiar paciente
+            </Link>
+          </div>
         </div>
         {!administrative && (
           <nav aria-label="Secciones del paciente">
@@ -197,6 +203,41 @@ function PatientFrame({
               className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
             >
               Evolución
+            </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/antropometria`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Antropometría
+            </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/estudios`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Estudios
+            </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/documentos`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Documentos
+            </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/planes`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Planes
+            </NavLink>
+            <NavLink
+              to={`/pacientes/${patientId}/intercambios`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Intercambios
             </NavLink>
             <NavLink
               to={`/pacientes/${patientId}/carnet`}
