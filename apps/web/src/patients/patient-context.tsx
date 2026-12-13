@@ -206,6 +206,13 @@ function PatientFrame({
               Antropometría
             </NavLink>
             <NavLink
+              to={`/pacientes/${patientId}/estudios`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Estudios
+            </NavLink>
+            <NavLink
               to={`/pacientes/${patientId}/carnet`}
               end
               className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
