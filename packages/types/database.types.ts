@@ -2487,6 +2487,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "nutrition_plan_versions_weekly_menu_fk"
+            columns: ["weekly_menu_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_menus"
+            referencedColumns: ["id"]
+          },
         ]
       }
       nutrition_plans: {
@@ -3199,6 +3206,140 @@ export type Database = {
           },
           {
             foreignKeyName: "supplements_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_menu_items: {
+        Row: {
+          created_at: string
+          created_by: string
+          day_of_week: number
+          id: string
+          ingredients: string | null
+          meal_type: string
+          notes: string | null
+          organization_id: string
+          preparation: string | null
+          updated_at: string | null
+          updated_by: string | null
+          weekly_menu_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          day_of_week: number
+          id?: string
+          ingredients?: string | null
+          meal_type: string
+          notes?: string | null
+          organization_id: string
+          preparation?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          weekly_menu_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          day_of_week?: number
+          id?: string
+          ingredients?: string | null
+          meal_type?: string
+          notes?: string | null
+          organization_id?: string
+          preparation?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          weekly_menu_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_menu_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_menu_items_organization_id_weekly_menu_id_fkey"
+            columns: ["organization_id", "weekly_menu_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_menus"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "weekly_menu_items_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_menus: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          created_at: string
+          created_by: string
+          hide_quantities: boolean
+          id: string
+          name: string
+          notes: string | null
+          organization_id: string
+          tags: string[]
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          hide_quantities?: boolean
+          id?: string
+          name: string
+          notes?: string | null
+          organization_id: string
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          hide_quantities?: boolean
+          id?: string
+          name?: string
+          notes?: string | null
+          organization_id?: string
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_menus_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_menus_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_menus_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
