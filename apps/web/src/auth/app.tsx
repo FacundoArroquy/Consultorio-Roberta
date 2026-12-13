@@ -93,6 +93,10 @@ const Recipes = lazy(() =>
   import("../recipes/recipes").then((module) => ({ default: module.Recipes })),
 );
 
+const Library = lazy(() =>
+  import("../library/library").then((module) => ({ default: module.Library })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -564,11 +568,23 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               }
             />
           )}
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/biblioteca"
+              element={
+                <Suspense fallback={<p role="status">Cargando biblioteca…</p>}>
+                  <Library client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
           {availableSections(organization.role)
             .filter(
               (entry) =>
                 entry.path !== "/pacientes" &&
                 entry.path !== "/calendario" &&
+                (entry.path !== "/biblioteca" ||
+                  organization.role === "administrativo") &&
                 (entry.path !== "/recetas" ||
                   organization.role === "administrativo") &&
                 (entry.path !== "/menus" ||
