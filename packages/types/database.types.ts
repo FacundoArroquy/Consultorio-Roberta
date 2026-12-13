@@ -404,6 +404,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "anthropometry_results_method_fk"
+            columns: ["calculation_method_id"]
+            isOneToOne: false
+            referencedRelation: "calculation_methods"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "anthropometry_results_organization_id_patient_id_fkey"
             columns: ["organization_id", "patient_id"]
             isOneToOne: false
@@ -814,6 +821,110 @@ export type Database = {
           },
           {
             foreignKeyName: "body_measurements_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calculation_methods: {
+        Row: {
+          approved_by: string | null
+          approved_on: string | null
+          archived_at: string | null
+          author: string | null
+          code: string
+          coefficients: Json | null
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          organization_id: string
+          population: string | null
+          precision_notes: string | null
+          publication: string | null
+          restrictions: string | null
+          status: string
+          units: Json | null
+          updated_at: string | null
+          updated_by: string | null
+          variables: Json | null
+          version: string
+          year: number | null
+        }
+        Insert: {
+          approved_by?: string | null
+          approved_on?: string | null
+          archived_at?: string | null
+          author?: string | null
+          code: string
+          coefficients?: Json | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+          organization_id: string
+          population?: string | null
+          precision_notes?: string | null
+          publication?: string | null
+          restrictions?: string | null
+          status?: string
+          units?: Json | null
+          updated_at?: string | null
+          updated_by?: string | null
+          variables?: Json | null
+          version: string
+          year?: number | null
+        }
+        Update: {
+          approved_by?: string | null
+          approved_on?: string | null
+          archived_at?: string | null
+          author?: string | null
+          code?: string
+          coefficients?: Json | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          population?: string | null
+          precision_notes?: string | null
+          publication?: string | null
+          restrictions?: string | null
+          status?: string
+          units?: Json | null
+          updated_at?: string | null
+          updated_by?: string | null
+          variables?: Json | null
+          version?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calculation_methods_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calculation_methods_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calculation_methods_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calculation_methods_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1736,6 +1847,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_analytes_method_fk"
+            columns: ["calculation_method_id"]
+            isOneToOne: false
+            referencedRelation: "calculation_methods"
             referencedColumns: ["id"]
           },
           {
@@ -3684,6 +3802,7 @@ export type Database = {
       }
     }
     Functions: {
+      aprobar_metodo: { Args: { p_method_id: string }; Returns: string }
       buscar_duplicados_paciente: {
         Args: {
           p_birth_date: string
@@ -3707,6 +3826,10 @@ export type Database = {
           p_organization_id: string
           p_patient_id: string
         }
+        Returns: string
+      }
+      cambiar_estado_metodo: {
+        Args: { p_method_id: string; p_status: string }
         Returns: string
       }
       cambiar_estado_plan: {

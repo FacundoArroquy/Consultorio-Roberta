@@ -67,7 +67,7 @@ select throws_ok($$insert into public.anthropometry_results (organization_id,pat
  '23514',null,'El resultado externo exige método');
 select throws_ok($$insert into public.anthropometry_results (organization_id,patient_id,assessment_id,result_type,value,unit,origin,calculation_method_id,method_version)
  select organization_id,patient_id,id,'masa_osea',9,'kg','interno','41000000-0000-4000-8000-0000000000b1','1' from public.anthropometry_assessments$$,
- '42501',null,'Sin métodos aprobados no se cargan resultados internos');
+ '23514',null,'Sin métodos aprobados no se cargan resultados internos');
 select throws_ok($$insert into public.anthropometry_results (organization_id,patient_id,assessment_id,result_type,value,unit,origin,method_name,method_version)
  select organization_id,patient_id,id,'masa_osea',9,'cm','externo','Método externo sintético','1' from public.anthropometry_assessments$$,
  '23514',null,'Rechaza unidad incompatible');

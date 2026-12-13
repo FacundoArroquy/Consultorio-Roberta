@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canChangeMember,
+  parseJsonField,
   parseMinutes,
   readWorkingHours,
   validateWorkingHours,
@@ -36,5 +37,12 @@ describe("configuración", () => {
   it("no permite cambiarse a una misma", () => {
     expect(canChangeMember("a", "a")).toBe(false);
     expect(canChangeMember("a", "b")).toBe(true);
+  });
+
+  it("lee JSON opcional", () => {
+    expect(parseJsonField(null)).toBeNull();
+    expect(parseJsonField('{"a":1}')).toEqual({ a: 1 });
+    expect(parseJsonField("no es json")).toBeUndefined();
+    expect(parseJsonField("5")).toBeUndefined();
   });
 });

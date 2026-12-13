@@ -8,6 +8,7 @@ import {
   optionalText,
 } from "../patients/clinical-text-form";
 import { headerFromConfig } from "../reports/report-model";
+import { MethodsSection } from "./methods";
 import {
   WEEKDAYS,
   canChangeMember,
@@ -47,6 +48,13 @@ export function Settings({
             userId={userId}
           />
         </>
+      )}
+      {role !== "administrativo" && (
+        <MethodsSection
+          client={client}
+          organizationId={organizationId}
+          canManage={role === "admin"}
+        />
       )}
       {role !== "admin" && (
         <p className="text-small text-nf-gris-texto">
