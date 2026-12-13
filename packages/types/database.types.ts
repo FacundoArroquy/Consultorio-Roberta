@@ -2113,6 +2113,95 @@ export type Database = {
         }
         Relationships: []
       }
+      meal_templates: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          created_at: string
+          created_by: string
+          energy_kcal_day: number | null
+          id: string
+          name: string
+          objective: string | null
+          organization_id: string
+          parent_template_id: string | null
+          preferences: string | null
+          restrictions: string | null
+          storage_path: string | null
+          tags: string[]
+          updated_at: string | null
+          updated_by: string | null
+          version_number: number
+        }
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_day?: number | null
+          id?: string
+          name: string
+          objective?: string | null
+          organization_id: string
+          parent_template_id?: string | null
+          preferences?: string | null
+          restrictions?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_day?: number | null
+          id?: string
+          name?: string
+          objective?: string | null
+          organization_id?: string
+          parent_template_id?: string | null
+          preferences?: string | null
+          restrictions?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_templates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_templates_organization_id_parent_template_id_fkey"
+            columns: ["organization_id", "parent_template_id"]
+            isOneToOne: false
+            referencedRelation: "meal_templates"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "meal_templates_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medications: {
         Row: {
           archived_at: string | null
@@ -2382,6 +2471,13 @@ export type Database = {
             columns: ["replaced_by_version_id"]
             isOneToOne: false
             referencedRelation: "nutrition_plan_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_template_fk"
+            columns: ["meal_template_id"]
+            isOneToOne: false
+            referencedRelation: "meal_templates"
             referencedColumns: ["id"]
           },
           {

@@ -79,6 +79,12 @@ const Dashboard = lazy(() =>
   import("../home/dashboard").then((module) => ({ default: module.Dashboard })),
 );
 
+const Templates = lazy(() =>
+  import("../templates/templates").then((module) => ({
+    default: module.Templates,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -520,10 +526,23 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               </Suspense>
             }
           />
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/planes-base"
+              element={
+                <Suspense fallback={<p role="status">Cargando planes base…</p>}>
+                  <Templates client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
           {availableSections(organization.role)
             .filter(
               (entry) =>
-                entry.path !== "/pacientes" && entry.path !== "/calendario",
+                entry.path !== "/pacientes" &&
+                entry.path !== "/calendario" &&
+                (entry.path !== "/planes-base" ||
+                  organization.role === "administrativo"),
             )
             .map((section) => (
               <Route
