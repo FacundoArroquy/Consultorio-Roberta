@@ -29,7 +29,8 @@ create table public.nutrition_plan_versions (
   organization_id uuid not null,
   patient_id uuid not null,
   plan_id uuid not null,
-  version_number int not null check (version_number >= 1),
+  -- Lo asigna el trigger assign_version_number; el valor por defecto solo sirve a los tipos generados.
+  version_number int not null default 1 check (version_number >= 1),
   status text not null default 'borrador' check (status in
     ('borrador','pendiente_revision','aprobado','entregado','reemplazado','archivado')),
   plan_date date not null,

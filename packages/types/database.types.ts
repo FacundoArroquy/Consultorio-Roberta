@@ -2190,7 +2190,7 @@ export type Database = {
           status?: string
           updated_at?: string | null
           updated_by?: string | null
-          version_number: number
+          version_number?: number
           weekly_menu_id?: string | null
         }
         Update: {
