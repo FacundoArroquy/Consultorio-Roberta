@@ -27,3 +27,5 @@ export type {
   EvolutionReference,
   EvolutionSummary,
 } from "@nutrifree/clinical-calculations";
+
+export { missingSkinfolds } from "@nutrifree/clinical-calculations";
