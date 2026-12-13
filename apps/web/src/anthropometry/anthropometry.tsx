@@ -25,6 +25,7 @@ import { localNumeric, readNumeric } from "../patients/clinical-number";
 import { AnthropometryCharts } from "./charts";
 import { Comparison } from "./comparison";
 import { Composition } from "./composition";
+import { Report } from "./report";
 import { activityLevels, siteGroups, sites } from "./sites";
 
 const NEW = "nueva";
@@ -382,6 +383,15 @@ export function Anthropometry({
           />
         </fieldset>
       </ClinicalTextForm>
+      <Report
+        client={client}
+        organizationId={organizationId}
+        patientId={patientId}
+        assessments={assessments}
+        measurements={measurements}
+        results={results}
+      />
+
       {current && (
         <Composition
           key={current.id}

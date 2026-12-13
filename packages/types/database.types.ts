@@ -254,6 +254,80 @@ export type Database = {
           },
         ]
       }
+      anthropometry_report_versions: {
+        Row: {
+          assessment_id: string
+          checksum_sha256: string
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket: string
+          storage_path: string
+          version_number: number
+        }
+        Insert: {
+          assessment_id: string
+          checksum_sha256: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id: string
+          patient_id: string
+          size_bytes: number
+          snapshot: Json
+          storage_bucket?: string
+          storage_path: string
+          version_number: number
+        }
+        Update: {
+          assessment_id?: string
+          checksum_sha256?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          patient_id?: string
+          size_bytes?: number
+          snapshot?: Json
+          storage_bucket?: string
+          storage_path?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anthropometry_report_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anthropometry_report_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_report_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "anthropometry_report_versions_patient_id_assessment_id_fkey"
+            columns: ["patient_id", "assessment_id"]
+            isOneToOne: false
+            referencedRelation: "anthropometry_assessments"
+            referencedColumns: ["patient_id", "id"]
+          },
+        ]
+      }
       anthropometry_results: {
         Row: {
           archived_at: string | null
@@ -2523,6 +2597,17 @@ export type Database = {
         }
         Returns: number
       }
+      registrar_informe_antropometria: {
+        Args: {
+          p_assessment_id: string
+          p_checksum: string
+          p_id: string
+          p_patient_id: string
+          p_size: number
+          p_snapshot: Json
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
@@ -2655,3 +2740,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
