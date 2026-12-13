@@ -1385,6 +1385,7 @@ export type Database = {
           consultation_id: string | null
           created_at: string
           created_by: string
+          delivered_at: string | null
           document_date: string
           document_type: string
           id: string
@@ -1408,6 +1409,7 @@ export type Database = {
           consultation_id?: string | null
           created_at?: string
           created_by?: string
+          delivered_at?: string | null
           document_date: string
           document_type?: string
           id?: string
@@ -1431,6 +1433,7 @@ export type Database = {
           consultation_id?: string | null
           created_at?: string
           created_by?: string
+          delivered_at?: string | null
           document_date?: string
           document_type?: string
           id?: string
@@ -2116,6 +2119,268 @@ export type Database = {
           },
           {
             foreignKeyName: "medications_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nutrition_plan_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          archived_at: string | null
+          carbs_g_day: number | null
+          complementary_menu: string | null
+          created_at: string
+          created_by: string
+          delivered_at: string | null
+          delivered_by: string | null
+          delivered_document_id: string | null
+          energy_kcal_day: number | null
+          exchanges_distribution: string | null
+          exchanges_document_id: string | null
+          external_pdf_document_id: string | null
+          fat_g_day: number | null
+          food_guide: string | null
+          id: string
+          indications: string | null
+          meal_template_id: string | null
+          objective: string | null
+          organization_id: string
+          patient_id: string
+          plan_date: string
+          plan_id: string
+          protein_g_day: number | null
+          replaced_by_version_id: string | null
+          status: string
+          updated_at: string | null
+          updated_by: string | null
+          version_number: number
+          weekly_menu_id: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          archived_at?: string | null
+          carbs_g_day?: number | null
+          complementary_menu?: string | null
+          created_at?: string
+          created_by?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
+          delivered_document_id?: string | null
+          energy_kcal_day?: number | null
+          exchanges_distribution?: string | null
+          exchanges_document_id?: string | null
+          external_pdf_document_id?: string | null
+          fat_g_day?: number | null
+          food_guide?: string | null
+          id?: string
+          indications?: string | null
+          meal_template_id?: string | null
+          objective?: string | null
+          organization_id: string
+          patient_id: string
+          plan_date: string
+          plan_id: string
+          protein_g_day?: number | null
+          replaced_by_version_id?: string | null
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number: number
+          weekly_menu_id?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          archived_at?: string | null
+          carbs_g_day?: number | null
+          complementary_menu?: string | null
+          created_at?: string
+          created_by?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
+          delivered_document_id?: string | null
+          energy_kcal_day?: number | null
+          exchanges_distribution?: string | null
+          exchanges_document_id?: string | null
+          external_pdf_document_id?: string | null
+          fat_g_day?: number | null
+          food_guide?: string | null
+          id?: string
+          indications?: string | null
+          meal_template_id?: string | null
+          objective?: string | null
+          organization_id?: string
+          patient_id?: string
+          plan_date?: string
+          plan_id?: string
+          protein_g_day?: number | null
+          replaced_by_version_id?: string | null
+          status?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          version_number?: number
+          weekly_menu_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_plan_versions_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_delivered_by_fkey"
+            columns: ["delivered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_delivered_document_id_fkey"
+            columns: ["patient_id", "delivered_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_exchanges_document_id_fkey"
+            columns: ["patient_id", "exchanges_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_external_pdf_document_i_fkey"
+            columns: ["patient_id", "external_pdf_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_patient_id_plan_id_fkey"
+            columns: ["patient_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "nutrition_plans"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_replaced_by_version_id_fkey"
+            columns: ["replaced_by_version_id"]
+            isOneToOne: false
+            referencedRelation: "nutrition_plan_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plan_versions_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nutrition_plans: {
+        Row: {
+          archived_at: string | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          patient_id: string
+          title: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id: string
+          patient_id: string
+          title: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          patient_id?: string
+          title?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "nutrition_plans_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -2821,6 +3086,10 @@ export type Database = {
         }
         Returns: string
       }
+      cambiar_estado_plan: {
+        Args: { p_status: string; p_version_id: string }
+        Returns: string
+      }
       cerrar_tratamiento: {
         Args: {
           p_ended_on: string
@@ -2890,6 +3159,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      marcar_plan_entregado: {
+        Args: { p_document_id: string; p_version_id: string }
+        Returns: string
       }
       registrar_adjunto_consulta: {
         Args: {
