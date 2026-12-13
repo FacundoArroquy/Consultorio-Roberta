@@ -2113,6 +2113,91 @@ export type Database = {
         }
         Relationships: []
       }
+      library_resources: {
+        Row: {
+          archived_at: string | null
+          author: string | null
+          category: string
+          created_at: string
+          created_by: string
+          description: string | null
+          external_url: string | null
+          id: string
+          license_notes: string | null
+          no_patient_data_confirmed: boolean
+          organization_id: string
+          reference: string | null
+          storage_path: string | null
+          tags: string[]
+          title: string
+          updated_at: string | null
+          updated_by: string | null
+          year: number | null
+        }
+        Insert: {
+          archived_at?: string | null
+          author?: string | null
+          category: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          license_notes?: string | null
+          no_patient_data_confirmed?: boolean
+          organization_id: string
+          reference?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string | null
+          updated_by?: string | null
+          year?: number | null
+        }
+        Update: {
+          archived_at?: string | null
+          author?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          license_notes?: string | null
+          no_patient_data_confirmed?: boolean
+          organization_id?: string
+          reference?: string | null
+          storage_path?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_resources_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "library_resources_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "library_resources_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meal_templates: {
         Row: {
           archived_at: string | null
