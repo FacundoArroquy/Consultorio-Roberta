@@ -68,3 +68,4 @@ export function patientSchema(today: string) {
 
 export type PatientFormValues = z.input<ReturnType<typeof patientSchema>>;
 export type PatientDraft = z.output<ReturnType<typeof patientSchema>>;
+export * from "./legacy-export";

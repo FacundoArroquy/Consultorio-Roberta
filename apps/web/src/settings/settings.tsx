@@ -7,6 +7,7 @@ import {
   FormValidationError,
   optionalText,
 } from "../patients/clinical-text-form";
+import { ImporterSection } from "../importer/importer";
 import { headerFromConfig } from "../reports/report-model";
 import { MethodsSection } from "./methods";
 import {
@@ -47,6 +48,7 @@ export function Settings({
             organizationId={organizationId}
             userId={userId}
           />
+          <ImporterSection client={client} organizationId={organizationId} />
         </>
       )}
       {role !== "administrativo" && (
