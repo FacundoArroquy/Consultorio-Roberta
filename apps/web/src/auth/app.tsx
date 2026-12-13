@@ -47,6 +47,12 @@ const Carnet = lazy(() =>
   })),
 );
 
+const Anthropometry = lazy(() =>
+  import("../anthropometry/anthropometry").then((module) => ({
+    default: module.Anthropometry,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -397,6 +403,21 @@ function SessionRoutes({ client }: { client: AuthClient }) {
                 element={
                   <Suspense fallback={<p role="status">Cargando evolución…</p>}>
                     <Evolution
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="antropometria"
+                element={
+                  <Suspense
+                    fallback={<p role="status">Cargando antropometría…</p>}
+                  >
+                    <Anthropometry
                       client={client}
                       organizationId={organization.id}
                     />
