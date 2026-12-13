@@ -10,6 +10,7 @@ import {
 import { AuditSection } from "../audit/audit-log";
 import { ImporterSection } from "../importer/importer";
 import { headerFromConfig } from "../reports/report-model";
+import { MfaSection } from "./mfa";
 import { MethodsSection } from "./methods";
 import {
   WEEKDAYS,
@@ -38,6 +39,7 @@ export function Settings({
     <div className="space-y-6">
       <h2 className="text-h2 font-bold">Configuración</h2>
       <ProfileSection client={client} userId={userId} />
+      <MfaSection client={client} />
       {role === "admin" && (
         <>
           <OrganizationSection
