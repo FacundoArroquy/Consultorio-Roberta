@@ -227,6 +227,13 @@ function PatientFrame({
               Planes
             </NavLink>
             <NavLink
+              to={`/pacientes/${patientId}/intercambios`}
+              end
+              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
+            >
+              Intercambios
+            </NavLink>
+            <NavLink
               to={`/pacientes/${patientId}/carnet`}
               end
               className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"

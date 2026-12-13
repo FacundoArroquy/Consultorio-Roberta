@@ -103,6 +103,12 @@ const Settings = lazy(() =>
   })),
 );
 
+const Exchanges = lazy(() =>
+  import("../plans/exchanges").then((module) => ({
+    default: module.Exchanges,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -504,6 +510,21 @@ function SessionRoutes({ client }: { client: AuthClient }) {
                     fallback={<p role="status">Cargando documentos…</p>}
                   >
                     <Documents
+                      client={client}
+                      organizationId={organization.id}
+                    />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="intercambios"
+                element={
+                  <Suspense
+                    fallback={<p role="status">Cargando intercambios…</p>}
+                  >
+                    <Exchanges
                       client={client}
                       organizationId={organization.id}
                     />
