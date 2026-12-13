@@ -1390,14 +1390,17 @@ export type Database = {
           id: string
           laboratory_study_id: string | null
           mime_type: string
+          observations: string | null
           organization_id: string
           patient_id: string
+          previous_version_id: string | null
           size_bytes: number
           storage_bucket: string
           storage_path: string
           title: string
           updated_at: string | null
           updated_by: string | null
+          version_number: number
         }
         Insert: {
           archived_at?: string | null
@@ -1410,14 +1413,17 @@ export type Database = {
           id?: string
           laboratory_study_id?: string | null
           mime_type: string
+          observations?: string | null
           organization_id: string
           patient_id: string
+          previous_version_id?: string | null
           size_bytes: number
           storage_bucket?: string
           storage_path: string
           title: string
           updated_at?: string | null
           updated_by?: string | null
+          version_number?: number
         }
         Update: {
           archived_at?: string | null
@@ -1430,14 +1436,17 @@ export type Database = {
           id?: string
           laboratory_study_id?: string | null
           mime_type?: string
+          observations?: string | null
           organization_id?: string
           patient_id?: string
+          previous_version_id?: string | null
           size_bytes?: number
           storage_bucket?: string
           storage_path?: string
           title?: string
           updated_at?: string | null
           updated_by?: string | null
+          version_number?: number
         }
         Relationships: [
           {
@@ -1481,6 +1490,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_patient_evolution"
             referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "documents_previous_version_id_fkey"
+            columns: ["previous_version_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "documents_updated_by_fkey"
@@ -2915,6 +2931,22 @@ export type Database = {
           p_snapshot: Json
         }
         Returns: number
+      }
+      registrar_version_documento: {
+        Args: {
+          p_consultation_id: string
+          p_document_date: string
+          p_document_type: string
+          p_id: string
+          p_mime: string
+          p_observations: string
+          p_patient_id: string
+          p_previous_version_id: string
+          p_size: number
+          p_study_id: string
+          p_title: string
+        }
+        Returns: string
       }
     }
     Enums: {
