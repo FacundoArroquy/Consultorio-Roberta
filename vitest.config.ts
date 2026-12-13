@@ -6,6 +6,7 @@ export default defineConfig({
       "apps/**/src/**/*.test.{ts,tsx}",
       "packages/**/*.test.{ts,tsx}",
       "legacy/assets/**/*.test.mjs",
+      "scripts/**/*.test.ts",
     ],
   },
 });
