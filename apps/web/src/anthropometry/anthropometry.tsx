@@ -22,6 +22,7 @@ import {
   optionalText,
 } from "../patients/clinical-text-form";
 import { localNumeric, readNumeric } from "../patients/clinical-number";
+import { Composition } from "./composition";
 import { activityLevels, siteGroups, sites } from "./sites";
 
 const NEW = "nueva";
@@ -357,6 +358,16 @@ export function Anthropometry({
           />
         </fieldset>
       </ClinicalTextForm>
+      {current && (
+        <Composition
+          key={current.id}
+          client={client}
+          organizationId={organizationId}
+          patientId={patientId}
+          assessmentId={current.id}
+          readOnly={readOnly}
+        />
+      )}
     </div>
   );
 }
