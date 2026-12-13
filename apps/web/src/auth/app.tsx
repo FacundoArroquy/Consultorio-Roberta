@@ -97,6 +97,12 @@ const Library = lazy(() =>
   import("../library/library").then((module) => ({ default: module.Library })),
 );
 
+const Settings = lazy(() =>
+  import("../settings/settings").then((module) => ({
+    default: module.Settings,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -578,11 +584,25 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               }
             />
           )}
+          <Route
+            path="/configuracion"
+            element={
+              <Suspense fallback={<p role="status">Cargando configuración…</p>}>
+                <Settings
+                  client={client}
+                  organizationId={organization.id}
+                  userId={access.userId}
+                  role={organization.role}
+                />
+              </Suspense>
+            }
+          />
           {availableSections(organization.role)
             .filter(
               (entry) =>
                 entry.path !== "/pacientes" &&
                 entry.path !== "/calendario" &&
+                entry.path !== "/configuracion" &&
                 (entry.path !== "/biblioteca" ||
                   organization.role === "administrativo") &&
                 (entry.path !== "/recetas" ||
