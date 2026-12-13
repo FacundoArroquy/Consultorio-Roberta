@@ -1562,6 +1562,294 @@ export type Database = {
           },
         ]
       }
+      laboratory_analytes: {
+        Row: {
+          archived_at: string | null
+          calculation_method_id: string | null
+          category: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          default_unit: string | null
+          id: string
+          is_custom: boolean
+          is_derived: boolean
+          name: string
+          organization_id: string
+          result_kind: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          category?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          default_unit?: string | null
+          id?: string
+          is_custom?: boolean
+          is_derived?: boolean
+          name: string
+          organization_id: string
+          result_kind: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          category?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          default_unit?: string | null
+          id?: string
+          is_custom?: boolean
+          is_derived?: boolean
+          name?: string
+          organization_id?: string
+          result_kind?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_analytes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_analytes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_analytes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laboratory_results: {
+        Row: {
+          analyte_id: string
+          analytical_method: string | null
+          archived_at: string | null
+          calculation_method_id: string | null
+          comparator: string | null
+          created_at: string
+          created_by: string
+          id: string
+          numeric_value: number | null
+          observations: string | null
+          organization_id: string
+          origin: string
+          patient_id: string
+          qualitative_value: string | null
+          reference_high: number | null
+          reference_low: number | null
+          reference_text: string | null
+          study_id: string
+          unit: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          analyte_id: string
+          analytical_method?: string | null
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          comparator?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          numeric_value?: number | null
+          observations?: string | null
+          organization_id: string
+          origin?: string
+          patient_id: string
+          qualitative_value?: string | null
+          reference_high?: number | null
+          reference_low?: number | null
+          reference_text?: string | null
+          study_id: string
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          analyte_id?: string
+          analytical_method?: string | null
+          archived_at?: string | null
+          calculation_method_id?: string | null
+          comparator?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          numeric_value?: number | null
+          observations?: string | null
+          organization_id?: string
+          origin?: string
+          patient_id?: string
+          qualitative_value?: string | null
+          reference_high?: number | null
+          reference_low?: number | null
+          reference_text?: string | null
+          study_id?: string
+          unit?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_results_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_organization_id_analyte_id_fkey"
+            columns: ["organization_id", "analyte_id"]
+            isOneToOne: false
+            referencedRelation: "laboratory_analytes"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_patient_id_study_id_fkey"
+            columns: ["patient_id", "study_id"]
+            isOneToOne: false
+            referencedRelation: "laboratory_studies"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_results_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laboratory_studies: {
+        Row: {
+          archived_at: string | null
+          consultation_id: string | null
+          created_at: string
+          created_by: string
+          extracted_on: string
+          id: string
+          laboratory_name: string | null
+          observations: string | null
+          organization_id: string
+          patient_id: string
+          reported_on: string | null
+          requesting_professional: string | null
+          study_type: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          extracted_on: string
+          id?: string
+          laboratory_name?: string | null
+          observations?: string | null
+          organization_id: string
+          patient_id: string
+          reported_on?: string | null
+          requesting_professional?: string | null
+          study_type?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          consultation_id?: string | null
+          created_at?: string
+          created_by?: string
+          extracted_on?: string
+          id?: string
+          laboratory_name?: string | null
+          observations?: string | null
+          organization_id?: string
+          patient_id?: string
+          reported_on?: string | null
+          requesting_professional?: string | null
+          study_type?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_studies_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_organization_id_patient_id_fkey"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "consultations"
+            referencedColumns: ["patient_id", "id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_patient_id_consultation_id_fkey"
+            columns: ["patient_id", "consultation_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_evolution"
+            referencedColumns: ["patient_id", "consultation_id"]
+          },
+          {
+            foreignKeyName: "laboratory_studies_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legacy_consultations: {
         Row: {
           consultation_date: string | null
