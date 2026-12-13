@@ -69,6 +69,12 @@ const Plans = lazy(() =>
   import("../plans/plans").then((module) => ({ default: module.Plans })),
 );
 
+const Calendar = lazy(() =>
+  import("../calendar/calendar").then((module) => ({
+    default: module.Calendar,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -490,8 +496,23 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               />
             )}
           </Route>
+          <Route
+            path="/calendario"
+            element={
+              <Suspense fallback={<p role="status">Cargando agenda…</p>}>
+                <Calendar
+                  client={client}
+                  organizationId={organization.id}
+                  userId={access.userId}
+                />
+              </Suspense>
+            }
+          />
           {availableSections(organization.role)
-            .filter((entry) => entry.path !== "/pacientes")
+            .filter(
+              (entry) =>
+                entry.path !== "/pacientes" && entry.path !== "/calendario",
+            )
             .map((section) => (
               <Route
                 key={section.path}
