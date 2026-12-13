@@ -3699,6 +3699,74 @@ export type Database = {
       }
     }
     Views: {
+      audit_log_summary: {
+        Row: {
+          action: string | null
+          actor_id: string | null
+          changed_columns: string[] | null
+          id: string | null
+          occurred_at: string | null
+          organization_id: string | null
+          patient_id: string | null
+          reason: string | null
+          record_id: string | null
+          table_name: string | null
+        }
+        Insert: {
+          action?: string | null
+          actor_id?: string | null
+          changed_columns?: string[] | null
+          id?: string | null
+          occurred_at?: string | null
+          organization_id?: string | null
+          patient_id?: string | null
+          reason?: string | null
+          record_id?: string | null
+          table_name?: string | null
+        }
+        Update: {
+          action?: string | null
+          actor_id?: string | null
+          changed_columns?: string[] | null
+          id?: string | null
+          occurred_at?: string | null
+          organization_id?: string | null
+          patient_id?: string | null
+          reason?: string | null
+          record_id?: string | null
+          table_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_logs_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "audit_logs_patient_fk"
+            columns: ["organization_id", "patient_id"]
+            isOneToOne: false
+            referencedRelation: "v_patient_list"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       v_goal_progress: {
         Row: {
           distance: number | null
@@ -3859,6 +3927,10 @@ export type Database = {
           p_table: string
         }
         Returns: string
+      }
+      exportar_historia_clinica: {
+        Args: { p_patient_id: string }
+        Returns: Json
       }
       finalizar_antropometria: {
         Args: { p_assessment_id: string }

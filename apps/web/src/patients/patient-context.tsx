@@ -5,6 +5,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { ExportHistoryButton } from "../audit/export-history";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
 
@@ -148,12 +149,17 @@ function PatientFrame({
               </p>
             )}
           </div>
-          <Link
-            to="/pacientes"
-            className="nf-button nf-button-secondary no-underline"
-          >
-            Cambiar paciente
-          </Link>
+          <div className="flex flex-wrap items-start gap-2">
+            {!administrative && patientId && (
+              <ExportHistoryButton client={client} patientId={patientId} />
+            )}
+            <Link
+              to="/pacientes"
+              className="nf-button nf-button-secondary no-underline"
+            >
+              Cambiar paciente
+            </Link>
+          </div>
         </div>
         {!administrative && (
           <nav aria-label="Secciones del paciente">
