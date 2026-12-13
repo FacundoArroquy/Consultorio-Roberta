@@ -75,6 +75,10 @@ const Calendar = lazy(() =>
   })),
 );
 
+const Dashboard = lazy(() =>
+  import("../home/dashboard").then((module) => ({ default: module.Dashboard })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -310,7 +314,15 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Home
                 organization={organization.name}
                 roleLabel={roles[organization.role]}
-              />
+              >
+                <Suspense fallback={<p role="status">Cargando resumen…</p>}>
+                  <Dashboard
+                    client={client}
+                    organizationId={organization.id}
+                    role={organization.role}
+                  />
+                </Suspense>
+              </Home>
             }
           />
           <Route path="/salir" element={<SignOut onSignOut={leave} />} />
