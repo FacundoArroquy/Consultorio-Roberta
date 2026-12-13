@@ -182,14 +182,17 @@ export function Documents({
     )
       return;
     const ids = versionChain(entry, documents).map((version) => version.id);
-    const { error } = await client
+    const { data, error } = await client
       .from("documents")
       .update({ archived_at: new Date().toISOString() })
-      .in("id", ids);
+      .in("id", ids)
+      .select("id");
     if (error) {
       setMessage("No pudimos archivar el documento.");
       return;
     }
+    if (data.length < ids.length)
+      setMessage("Algunas versiones están entregadas y no se pueden archivar.");
     await cache.invalidateQueries({ queryKey });
   }
 
