@@ -3046,6 +3046,153 @@ export type Database = {
           },
         ]
       }
+      recipe_ingredients: {
+        Row: {
+          id: string
+          ingredient_name: string
+          notes: string | null
+          organization_id: string
+          position: number
+          quantity: number | null
+          recipe_id: string
+          unit: string | null
+        }
+        Insert: {
+          id?: string
+          ingredient_name: string
+          notes?: string | null
+          organization_id: string
+          position: number
+          quantity?: number | null
+          recipe_id: string
+          unit?: string | null
+        }
+        Update: {
+          id?: string
+          ingredient_name?: string
+          notes?: string | null
+          organization_id?: string
+          position?: number
+          quantity?: number | null
+          recipe_id?: string
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_organization_id_recipe_id_fkey"
+            columns: ["organization_id", "recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          allergens: string[]
+          archived_at: string | null
+          carbs_g_per_serving: number | null
+          created_at: string
+          created_by: string
+          energy_kcal_per_serving: number | null
+          fat_g_per_serving: number | null
+          fiber_g_per_serving: number | null
+          id: string
+          name: string
+          nutrition_source: string | null
+          nutrition_validated: boolean
+          organization_id: string
+          photo_paths: string[]
+          procedure: string | null
+          protein_g_per_serving: number | null
+          recipe_scope: string
+          restrictions: string[]
+          servings: number | null
+          storage_instructions: string | null
+          tags: string[]
+          updated_at: string | null
+          updated_by: string | null
+          yield_quantity: number | null
+          yield_unit: string | null
+        }
+        Insert: {
+          allergens?: string[]
+          archived_at?: string | null
+          carbs_g_per_serving?: number | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_per_serving?: number | null
+          fat_g_per_serving?: number | null
+          fiber_g_per_serving?: number | null
+          id?: string
+          name: string
+          nutrition_source?: string | null
+          nutrition_validated?: boolean
+          organization_id: string
+          photo_paths?: string[]
+          procedure?: string | null
+          protein_g_per_serving?: number | null
+          recipe_scope?: string
+          restrictions?: string[]
+          servings?: number | null
+          storage_instructions?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          yield_quantity?: number | null
+          yield_unit?: string | null
+        }
+        Update: {
+          allergens?: string[]
+          archived_at?: string | null
+          carbs_g_per_serving?: number | null
+          created_at?: string
+          created_by?: string
+          energy_kcal_per_serving?: number | null
+          fat_g_per_serving?: number | null
+          fiber_g_per_serving?: number | null
+          id?: string
+          name?: string
+          nutrition_source?: string | null
+          nutrition_validated?: boolean
+          organization_id?: string
+          photo_paths?: string[]
+          procedure?: string | null
+          protein_g_per_serving?: number | null
+          recipe_scope?: string
+          restrictions?: string[]
+          servings?: number | null
+          storage_instructions?: string | null
+          tags?: string[]
+          updated_at?: string | null
+          updated_by?: string | null
+          yield_quantity?: number | null
+          yield_unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_versions: {
         Row: {
           checksum_sha256: string
@@ -3522,6 +3669,10 @@ export type Database = {
           p_patient_id: string
         }
         Returns: string
+      }
+      guardar_ingredientes_receta: {
+        Args: { p_items: Json; p_recipe_id: string }
+        Returns: number
       }
       listar_pacientes: {
         Args: {
