@@ -85,6 +85,10 @@ const Templates = lazy(() =>
   })),
 );
 
+const Menus = lazy(() =>
+  import("../menus/menus").then((module) => ({ default: module.Menus })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -536,11 +540,23 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               }
             />
           )}
+          {organization.role !== "administrativo" && (
+            <Route
+              path="/menus"
+              element={
+                <Suspense fallback={<p role="status">Cargando menús…</p>}>
+                  <Menus client={client} organizationId={organization.id} />
+                </Suspense>
+              }
+            />
+          )}
           {availableSections(organization.role)
             .filter(
               (entry) =>
                 entry.path !== "/pacientes" &&
                 entry.path !== "/calendario" &&
+                (entry.path !== "/menus" ||
+                  organization.role === "administrativo") &&
                 (entry.path !== "/planes-base" ||
                   organization.role === "administrativo"),
             )
