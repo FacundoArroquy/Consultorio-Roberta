@@ -26,24 +26,17 @@ function up() {
   if (!API_URL || !ANON_KEY)
     throw new Error("Supabase local no devolvió la URL y la anon key.");
 
-  run("docker", ["compose", "up", "--build", "--wait"], {
-    env: {
-      ...process.env,
-      VITE_SUPABASE_URL: API_URL,
-      VITE_SUPABASE_ANON_KEY: ANON_KEY,
-    },
-  });
+  writeFileSync(
+    ".env",
+    `VITE_SUPABASE_URL=${API_URL}\nVITE_SUPABASE_ANON_KEY=${ANON_KEY}\n`,
+  );
   console.log(
-    "App: http://localhost:5173 · Studio: http://localhost:54323 · Correo: http://localhost:54324",
+    "Supabase listo. Levantá la app con: pnpm dev (http://localhost:5173) · Correo: http://localhost:54324",
   );
 }
 
 function down() {
-  try {
-    run("docker", ["compose", "down"]);
-  } finally {
-    run("supabase", ["stop"]);
-  }
+  run("supabase", ["stop"]);
 }
 
 function generateTypes() {

@@ -13,13 +13,13 @@ import {
 } from "@nutrifree/ui";
 import type { EvolutionReference, EvolutionSummary } from "@nutrifree/ui";
 import type { Tables } from "@nutrifree/types";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ChartLine } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
 import { EvolutionChart } from "./evolution-charts";
+import { useEvolutionRows } from "./evolution-data";
 import { evolutionIndicators, readingsOf } from "./evolution-indicators";
 import type { EvolutionIndicator, EvolutionRow } from "./evolution-indicators";
 import { Goals, useGoalsData } from "./goals";
@@ -361,21 +361,7 @@ function EvolutionData({
   const [to, setTo] = useState("");
   const [mode, setMode] = useState<Mode>("inicial");
   const [chosen, setChosen] = useState("");
-  const query = useQuery({
-    queryKey: ["patient-evolution", organizationId, patientId],
-    queryFn: async ({ signal }) => {
-      const { data, error } = await client
-        .from("v_patient_evolution")
-        .select("*")
-        .match({ organization_id: organizationId, patient_id: patientId })
-        .order("consultation_at", { ascending: true })
-        .abortSignal(signal);
-      if (error) throw error;
-      return data.flatMap((row) =>
-        row.consultation_id && row.consultation_on ? [row as EvolutionRow] : [],
-      );
-    },
-  });
+  const query = useEvolutionRows(client, organizationId, patientId);
   const goalsQuery = useGoalsData(client, organizationId, patientId);
 
   if (query.isPending) return <p role="status">Cargando evolución…</p>;

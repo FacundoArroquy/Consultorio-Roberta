@@ -41,6 +41,12 @@ const Evolution = lazy(() =>
   })),
 );
 
+const Carnet = lazy(() =>
+  import("../patients/carnet").then((module) => ({
+    default: module.Carnet,
+  })),
+);
+
 const loginPath = "/login";
 
 function readNavigation(state: unknown) {
@@ -394,6 +400,16 @@ function SessionRoutes({ client }: { client: AuthClient }) {
                       client={client}
                       organizationId={organization.id}
                     />
+                  </Suspense>
+                }
+              />
+            )}
+            {organization.role !== "administrativo" && (
+              <Route
+                path="carnet"
+                element={
+                  <Suspense fallback={<p role="status">Cargando carnet…</p>}>
+                    <Carnet client={client} organizationId={organization.id} />
                   </Suspense>
                 }
               />

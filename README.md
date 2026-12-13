@@ -13,17 +13,16 @@ pnpm dev
 
 Vite muestra la URL local de la app. El código web vive en `apps/web/` y los paquetes compartidos en `packages/`.
 
-## Entorno completo con Docker
+## Entorno local
 
-Con Docker, Docker Compose y Supabase CLI instalados, ejecutá desde la raíz:
+Con Docker y Supabase CLI instalados, ejecutá desde la raíz:
 
 ```bash
-pnpm run up
+pnpm run up   # inicia solo Supabase y guarda la URL y la anon key locales en .env
+pnpm dev      # app en http://localhost:5173
 ```
 
-Usá `run` porque `pnpm up` es el alias de `pnpm update`. La app está en [localhost:5173](http://localhost:5173), la API local de Supabase en [localhost:54321](http://localhost:54321), Studio en [localhost:54323](http://localhost:54323) y el correo de prueba en [localhost:54324](http://localhost:54324).
-
-El script obtiene del CLI la URL y la anon key locales para el contenedor web. Para ejecutar Vite directamente en el host con esas variables, copiá `.env.example` a `.env` y completá la anon key que muestra `supabase status`.
+Usá `run` porque `pnpm up` es el alias de `pnpm update`. La API local de Supabase está en [localhost:54321](http://localhost:54321) y el correo de prueba en [localhost:54324](http://localhost:54324). Studio y Realtime están desactivados para ahorrar memoria; se reactivan en `supabase/config.toml`.
 
 ```bash
 pnpm db:reset  # recrea la base local y carga datos sintéticos

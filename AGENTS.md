@@ -3,7 +3,7 @@
 Instrucciones para cualquier agente de código (Codex, Cursor, Gemini CLI, etc.). Responder siempre en español, breve y directo.
 
 ## Qué es
-App privada de gestión nutricional para la Lic. Roberta Dagnino. Monorepo pnpm: Vite + React + TypeScript estricto + Tailwind; Supabase (Postgres, Auth, Storage privado, RLS). **Sin API propia**: la autorización y la lógica viven en RLS, funciones RPC y triggers de Postgres. Desarrollo local con Docker (`pnpm run up` inicia Supabase y Docker Compose); Supabase en la nube y Vercel se conectan recién en la Fase 9.
+App privada de gestión nutricional para la Lic. Roberta Dagnino. Monorepo pnpm: Vite + React + TypeScript estricto + Tailwind; Supabase (Postgres, Auth, Storage privado, RLS). **Sin API propia**: la autorización y la lógica viven en RLS, funciones RPC y triggers de Postgres. Desarrollo local con Docker (`pnpm run up` inicia solo Supabase; la app corre con `pnpm dev`); Supabase en la nube y Vercel se conectan recién en la Fase 9.
 
 El prototipo HTML se conserva en `legacy/` como referencia. La app web está en `apps/web/`.
 
