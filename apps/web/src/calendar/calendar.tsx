@@ -105,6 +105,19 @@ export function Calendar({
     },
   });
 
+  const defaultMinutes = useQuery({
+    queryKey: ["organization-minutes", organizationId],
+    queryFn: async ({ signal }) => {
+      const { data, error } = await client
+        .from("organizations")
+        .select("default_appointment_minutes")
+        .eq("id", organizationId)
+        .abortSignal(signal)
+        .single();
+      if (error) throw error;
+      return data.default_appointment_minutes;
+    },
+  });
   const refresh = () => cache.invalidateQueries({ queryKey: ["appointments"] });
   const appointments = query.data?.appointments ?? [];
   const names = query.data?.names ?? new Map<string, string>();
@@ -300,6 +313,7 @@ export function Calendar({
           userId={userId}
           entry={editing === "nuevo" ? null : editing}
           day={anchor}
+          defaultMinutes={defaultMinutes.data ?? 45}
           professionals={professionals.data ?? []}
           patientName={
             editing === "nuevo" ? "" : (names.get(editing.patient_id) ?? "")
@@ -321,6 +335,7 @@ function AppointmentDialog({
   userId,
   entry,
   day,
+  defaultMinutes,
   professionals,
   patientName,
   onClose,
@@ -331,6 +346,7 @@ function AppointmentDialog({
   userId: string;
   entry: Appointment | null;
   day: string;
+  defaultMinutes: number;
   professionals: { user_id: string; profiles: { full_name: string } }[];
   patientName: string;
   onClose: () => void;
@@ -339,7 +355,7 @@ function AppointmentDialog({
   const start = entry ? partsOf(entry.starts_at) : { date: day, time: "10:00" };
   const end = entry
     ? partsOf(entry.ends_at)
-    : { date: day, time: addMinutes("10:00", 45) };
+    : { date: day, time: addMinutes("10:00", defaultMinutes) };
   const [error, setError] = useState<string>();
   const [search, setSearch] = useState(patientName);
   const [patientId, setPatientId] = useState(entry?.patient_id ?? "");
