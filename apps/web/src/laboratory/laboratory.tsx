@@ -2,7 +2,10 @@ import { Button, Card, EmptyState, formatDate } from "@nutrifree/ui";
 import { useState } from "react";
 import { useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
+import { buildTableReport } from "../reports/report-model";
+import { ReportPanel } from "../reports/report-panel";
 import { AnalyteView } from "./analyte-view";
+import { buildTable, studyColumns } from "./lab-data";
 import { useLaboratory } from "./laboratory-data";
 import { StudyForm } from "./study-form";
 
@@ -97,6 +100,44 @@ export function Laboratory({
         results={results}
         analytes={analytes}
         patientName={patientName}
+      />
+      <ReportPanel
+        client={client}
+        organizationId={organizationId}
+        patientId={patientId}
+        reportType="comparativa_estudios"
+        heading="Comparativa de estudios (PDF)"
+        empty="Cargá resultados para generar la comparativa."
+        items={buildTable(analytes, results).map((row) => ({
+          id: row.analyte.id,
+          label: row.analyte.name,
+        }))}
+        build={({ selected, header, patientName, generatedOn }) => {
+          const columns = studyColumns(studies, results);
+          return buildTableReport({
+            type: "comparativa_estudios",
+            title: "Comparativa de estudios",
+            header,
+            patientName,
+            generatedOn,
+            columns: columns.map((study) => formatDate(study.extracted_on)),
+            rows: buildTable(analytes, results)
+              .filter((row) => selected.includes(row.analyte.id))
+              .map((row) => ({
+                id: row.analyte.id,
+                label: row.analyte.name,
+                cells: columns.map((study) => {
+                  const cell = row.cells.get(study.id);
+                  return cell
+                    ? `${cell.text}${cell.outOfRange ? " *" : ""}`
+                    : "—";
+                }),
+              })),
+            notes: [
+              "* Fuera de la referencia informada por el laboratorio. Los valores se muestran como figuran en el informe original.",
+            ],
+          });
+        }}
       />
       <StudyForm
         client={client}
