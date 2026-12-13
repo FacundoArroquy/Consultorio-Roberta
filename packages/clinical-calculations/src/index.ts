@@ -5,3 +5,4 @@ export { ageOnDate, isCalendarDate } from "./age";
 export * from "./basic";
 export * from "./evolution";
 export * from "./isak";
+export * from "./methods";

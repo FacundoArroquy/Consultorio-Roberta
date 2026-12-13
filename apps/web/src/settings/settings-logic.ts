@@ -58,3 +58,16 @@ export function parseMinutes(raw: string) {
 export function canChangeMember(memberUserId: string, currentUserId: string) {
   return memberUserId !== currentUserId;
 }
+
+/** JSON opcional de un campo de texto: null si está vacío, undefined si no es válido. */
+export function parseJsonField(raw: string | null) {
+  if (raw === null) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === "object" && value !== null
+      ? (value as never)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}

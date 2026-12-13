@@ -33,3 +33,9 @@ export type {
 } from "@nutrifree/clinical-calculations";
 
 export { missingSkinfolds } from "@nutrifree/clinical-calculations";
+export {
+  isExecutableMethod,
+  methodActions,
+  methodStatusLabels,
+} from "@nutrifree/clinical-calculations";
+export type { MethodAction } from "@nutrifree/clinical-calculations";
