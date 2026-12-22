@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@nutrifree/config/tailwind-preset.css";
 @import "@nutrifree/ui/styles.css";
+@import "./views/views.css";
 @source "../../../packages/ui/src";
 
 @layer base {

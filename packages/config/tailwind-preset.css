@@ -1,15 +1,15 @@
 @theme {
-  --color-nf-verde: #89b8ad;
-  --color-nf-verde-700: #4d7a70;
-  --color-nf-verde-oscuro: #183b33;
-  --color-nf-terracota: #8e4b28;
-  --color-nf-crema: #f7f4e9;
-  --color-nf-lima: #dce97e;
+  --color-nf-verde: #7fa391;
+  --color-nf-verde-700: #7fa391;
+  --color-nf-verde-oscuro: #4f7161;
+  --color-nf-terracota: #b9603f;
+  --color-nf-crema: #f8f6ef;
+  --color-nf-lima: #e8b65f;
   --color-nf-blanco: #ffffff;
   --color-nf-negro: #111113;
-  --color-nf-gris-texto: #5c6660;
-  --color-nf-linea: #d9d2bc;
-  --color-nf-sistema: #e7f0ed;
+  --color-nf-gris-texto: #6f7866;
+  --color-nf-linea: #e7e1d2;
+  --color-nf-sistema: #eaf3e5;
   --color-estado-error: #b42318;
   --color-estado-error-fondo: #fbeaea;
   --color-estado-exito: #1e6b4f;
@@ -17,9 +17,8 @@
   --color-estado-aviso: #a15c00;
   --color-estado-aviso-fondo: #fdf1e0;
 
-  --font-sans:
-    "Glacial Indifference", "Century Gothic", "Avenir Next", "Segoe UI",
-    system-ui, sans-serif;
+  --font-sans: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --text-micro: 0.75rem;
   --text-micro--line-height: 1rem;
   --text-small: 0.875rem;
@@ -35,8 +34,8 @@
   --text-display: 2rem;
   --text-display--line-height: 2.5rem;
 
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-modal: 1rem;
+  --radius-control: 3px;
+  --radius-card: 3px;
+  --radius-modal: 6px;
   --spacing-touch: 2.75rem;
 }

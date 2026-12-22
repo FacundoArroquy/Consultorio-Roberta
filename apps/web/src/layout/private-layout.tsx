@@ -1,115 +1,82 @@
-import {
-  Button,
-  Dialog,
-  Input,
-  formatDate,
-  toLocalDate,
-  LogoPlaceholder,
-  Select,
-} from "@nutrifree/ui";
-import {
-  CalendarDays,
-  ChevronDown,
-  House,
-  LogOut,
-  Menu,
-  Search,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
+import { Button, Dialog, Select } from "@nutrifree/ui";
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
-import {
-  availableSections,
-  dailySections,
-  resourceSections,
-  settingsSection,
-  startSection,
-} from "./sections";
+import { Link, Outlet, useLocation } from "react-router";
+import { useSelectedPatient } from "../views/selected-patient";
+import { availableSections, startSection } from "./sections";
 
-function BuenosAiresDate() {
-  const date = toLocalDate(new Date());
-  return (
-    <time
-      dateTime={date ?? undefined}
-      className="text-small text-nf-gris-texto"
-    >
-      {formatDate(date)}
-    </time>
-  );
-}
-
-type NavigationSection =
-  | (typeof dailySections)[number]
-  | (typeof resourceSections)[number]
-  | typeof settingsSection;
-
-function SectionLinks({
-  sections,
-  onNavigate,
-}: {
-  sections: readonly NavigationSection[];
-  onNavigate?: () => void;
-}) {
-  return (
-    <ul className="space-y-1">
-      {sections.map(({ icon: Icon, path, title }) => (
-        <li key={path}>
-          <NavLink
-            to={path}
-            end={path !== "/pacientes"}
-            title={title}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              `flex min-h-touch items-center gap-3 rounded-control border-l-4 px-3 py-2 font-bold no-underline
-              outline-nf-lima ${
-                isActive
-                  ? "border-l-nf-verde-oscuro bg-nf-lima text-nf-verde-oscuro"
-                  : "border-l-transparent text-nf-crema hover:bg-nf-crema/10"
-              }`
-            }
-          >
-            <Icon size={20} aria-hidden="true" className="shrink-0" />
-            <span className={onNavigate ? "" : "md:max-lg:sr-only"}>
-              {title}
-            </span>
-          </NavLink>
-        </li>
-      ))}
-    </ul>
-  );
-}
+/** Menú lateral del prototipo. Los módulos del paciente usan el elegido. */
+const modules = [
+  ["⌂", "/inicio", "Inicio"],
+  ["☷", "/calendario", "Calendario mensual"],
+  ["◉", "/pacientes", "Pacientes"],
+  ["①", "ficha", "Ficha paciente"],
+  ["②", "evolucion", "Evolución"],
+  ["③", "carnet", "Carnet"],
+  ["④", "intercambios", "Intercambios + plan"],
+  ["⑥", "estudios", "Estudios"],
+  ["⑦", "antropometria", "Antropometría"],
+  ["⑤", "/planes-base", "Planes base"],
+  ["⑧", "/menus", "Menús"],
+  ["⑨", "/recetas", "Recetas"],
+  ["♧", "/biblioteca", "Biblioteca"],
+  ["⚙", "/configuracion", "Configuración"],
+] as const;
 
 function Navigation({
-  showResources,
+  organizationId,
+  administrative,
   onNavigate,
 }: {
-  showResources: boolean;
+  organizationId: string;
+  administrative: boolean;
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
+  const selected = useSelectedPatient(organizationId);
+  const patientId =
+    /^\/pacientes\/([0-9a-f-]{36})\//i.exec(pathname)?.[1] ?? selected;
   return (
-    <nav aria-label="Navegación principal" className="space-y-6">
-      <SectionLinks sections={dailySections} onNavigate={onNavigate} />
-      {showResources && (
-        <>
-          <div className="space-y-2">
-            <p
-              className={`px-3 text-small font-bold ${onNavigate ? "" : "md:max-lg:sr-only"}`}
+    <nav aria-label="Navegación principal" className="navlist">
+      {modules
+        .filter(
+          ([, target]) =>
+            !administrative ||
+            ["/inicio", "/calendario", "/pacientes"].includes(target),
+        )
+        .map(([icon, target, title]) => {
+          const to = target.startsWith("/")
+            ? target
+            : patientId
+              ? `/pacientes/${patientId}/${target}`
+              : "/inicio";
+          const active = target.startsWith("/")
+            ? pathname === target
+            : pathname.endsWith(`/${target}`);
+          return (
+            <Link
+              key={title}
+              to={to}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={active ? "nav-item active" : "nav-item"}
             >
-              Recursos
-            </p>
-            <SectionLinks sections={resourceSections} onNavigate={onNavigate} />
-          </div>
-          <div className="border-t border-nf-crema/30 pt-3">
-            <SectionLinks
-              sections={[settingsSection]}
-              onNavigate={onNavigate}
-            />
-          </div>
-        </>
-      )}
+              <span className="ic" aria-hidden="true">
+                {icon}
+              </span>
+              <span className="label">{title}</span>
+            </Link>
+          );
+        })}
     </nav>
+  );
+}
+
+function Brand() {
+  return (
+    <div className="brand">
+      <div className="brand-name">✦ Roberta Dagnino</div>
+      <div className="brand-role">Lic. en Nutrición</div>
+    </div>
   );
 }
 
@@ -133,15 +100,20 @@ export function PrivateLayout({
   onPatientSearch: (term: string) => void;
 }) {
   const location = useLocation();
-  const [openPanel, setOpenPanel] = useState<
-    "navigation" | "search" | "account" | null
-  >(null);
+  const [openPanel, setOpenPanel] = useState<"navigation" | "account" | null>(
+    null,
+  );
   const closePanel = () => setOpenPanel(null);
   const section = [startSection, ...availableSections(organization.role)].find(
     ({ path }) => path === location.pathname.replace(/\/$/, ""),
   );
+  const moduleTitle = modules.find(
+    ([, target]) =>
+      !target.startsWith("/") && location.pathname.endsWith(`/${target}`),
+  )?.[2];
   const title =
-    location.pathname === "/pacientes/nuevo"
+    moduleTitle ??
+    (location.pathname === "/pacientes/nuevo"
       ? "Nuevo paciente"
       : /^\/pacientes\/[^/]+\/editar\/?$/.test(location.pathname)
         ? "Editar datos administrativos"
@@ -163,9 +135,14 @@ export function PrivateLayout({
                         ? "Cerrar sesión"
                         : section?.path === startSection.path
                           ? "Consultorio NutriFree"
-                          : (section?.title ?? "Página no disponible");
-  const showResources = organization.role !== "administrativo";
-
+                          : (section?.title ?? "Página no disponible"));
+  const administrative = organization.role === "administrativo";
+  const initials = fullName
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   useEffect(() => {
     document.title =
       title === "Consultorio NutriFree"
@@ -191,7 +168,6 @@ export function PrivateLayout({
       ) {
         event.preventDefault();
         document.getElementById("patient-search")?.focus();
-        setOpenPanel("search");
       }
     }
     window.addEventListener("keydown", focusSearch);
@@ -199,7 +175,7 @@ export function PrivateLayout({
   }, [openPanel]);
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="app-shell">
       <a
         href="#contenido"
         className="sr-only z-30 rounded-control bg-nf-blanco px-4 py-3 focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2"
@@ -207,91 +183,66 @@ export function PrivateLayout({
         Saltar al contenido
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-nf-verde-oscuro p-2 text-nf-crema md:flex lg:p-4">
-        <Link
-          to="/inicio"
-          className="flex min-h-touch items-center rounded-control px-3 text-nf-crema no-underline outline-nf-lima"
-          aria-label="NutriFree, inicio"
-        >
-          <House size={20} className="shrink-0 lg:hidden" aria-hidden="true" />
-          <span className="hidden lg:inline">
-            <LogoPlaceholder compact />
-          </span>
-        </Link>
-        <Navigation showResources={showResources} />
-        <div className="mt-auto space-y-2 border-t border-nf-crema/30 pt-4">
-          <p className="hidden px-3 text-small font-bold lg:block">
-            {fullName}
-          </p>
-          <Button
-            variant="secondary"
-            className="w-full outline-nf-lima lg:justify-start"
-            onClick={onSignOut}
-            title="Cerrar sesión"
-          >
-            <LogOut size={18} aria-hidden="true" />
-            <span className="md:max-lg:sr-only">Cerrar sesión</span>
-          </Button>
+      <aside className="sidebar">
+        <Brand />
+        <Navigation
+          organizationId={organization.id}
+          administrative={administrative}
+        />
+        <div className="sidebar-foot">
+          NutriFree · Nutrición real, vida real
         </div>
       </aside>
 
-      <div className="min-w-0">
-        <header
-          className={`z-10 border-b border-nf-linea bg-nf-blanco ${/^\/pacientes\/[^/]+\/ficha/.test(location.pathname) ? "" : "sticky top-0"}`}
-        >
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
-            <Button
-              variant="secondary"
-              className="md:hidden"
+      <div className="app-main">
+        <header className="topbar">
+          <div>
+            <button
+              type="button"
+              className="menu-toggle"
               aria-label="Abrir menú"
-              aria-haspopup="dialog"
               onClick={() => setOpenPanel("navigation")}
             >
-              <Menu size={20} aria-hidden="true" />
-            </Button>
-            <h1 className="order-last w-full text-h1 font-bold sm:order-0 sm:mr-auto sm:w-auto">
-              {title}
-            </h1>
-            <Button
-              id="patient-search"
-              variant="secondary"
-              className="ml-auto sm:ml-0"
-              aria-haspopup="dialog"
-              aria-keyshortcuts="/"
-              onClick={() => setOpenPanel("search")}
+              ☰
+            </button>
+            <span className="crumb">{title}</span>
+          </div>
+          <div className="topbar-tools">
+            <span className="system-status">● Sistema activo</span>
+            <form
+              className="search-box"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const term = String(
+                  new FormData(event.currentTarget).get("term") ?? "",
+                ).trim();
+                if (term.length >= 2) onPatientSearch(term);
+              }}
             >
-              <Search size={18} aria-hidden="true" />
-              <span>
-                Buscar<span className="sr-only sm:not-sr-only"> pacientes</span>
-              </span>
-              <kbd
-                className="hidden rounded-control bg-nf-sistema px-1.5 text-small sm:block"
-                aria-hidden="true"
-              >
-                /
-              </kbd>
-            </Button>
-            <Button
-              variant="secondary"
+              ⌕
+              <input
+                id="patient-search"
+                name="term"
+                type="search"
+                aria-label="Buscar paciente"
+                placeholder="Buscar paciente..."
+                maxLength={160}
+                autoComplete="off"
+              />
+            </form>
+            <button
+              type="button"
+              className="profile-chip"
               aria-label="Cuenta"
-              aria-haspopup="dialog"
               onClick={() => setOpenPanel("account")}
             >
-              <UserRound size={18} aria-hidden="true" />
-              <ChevronDown
-                size={14}
-                className="hidden sm:block"
-                aria-hidden="true"
-              />
-            </Button>
+              {initials}
+            </button>
           </div>
         </header>
 
-        <main
-          id="contenido"
-          tabIndex={-1}
-          className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8"
-        >
+        <main id="contenido" tabIndex={-1} className="app-outlet">
           <Outlet />
         </main>
       </div>
@@ -302,50 +253,14 @@ export function PrivateLayout({
         open={openPanel === "navigation"}
         onClose={closePanel}
       >
-        <div className="space-y-6 rounded-card bg-nf-verde-oscuro p-4 text-nf-crema">
-          <LogoPlaceholder compact />
-          <Navigation showResources={showResources} onNavigate={closePanel} />
-          <div className="space-y-2 border-t border-nf-crema/30 pt-4">
-            <p className="font-bold">{fullName}</p>
-            <Button
-              variant="secondary"
-              className="outline-nf-lima"
-              onClick={onSignOut}
-            >
-              <LogOut size={18} aria-hidden="true" /> Cerrar sesión
-            </Button>
-          </div>
-        </div>
-      </Dialog>
-
-      <Dialog
-        title="Buscar pacientes"
-        open={openPanel === "search"}
-        onClose={closePanel}
-      >
-        <form
-          className="space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const term = String(
-              new FormData(event.currentTarget).get("term") ?? "",
-            ).trim();
-            if (term.length < 2) return;
-            onPatientSearch(term);
-            closePanel();
-          }}
-        >
-          <Input
-            label="Nombre, apellido o DNI"
-            name="term"
-            type="search"
-            required
-            minLength={2}
-            maxLength={160}
-            autoComplete="off"
+        <div className="rounded-card bg-nf-verde-oscuro py-4 text-nf-crema">
+          <Brand />
+          <Navigation
+            organizationId={organization.id}
+            administrative={administrative}
+            onNavigate={closePanel}
           />
-          <Button type="submit">Buscar</Button>
-        </form>
+        </div>
       </Dialog>
 
       <Dialog
@@ -380,56 +295,5 @@ export function PrivateLayout({
         </div>
       </Dialog>
     </div>
-  );
-}
-
-export function Home({
-  organization,
-  roleLabel,
-  children,
-}: {
-  organization: string;
-  roleLabel: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-bold">{organization}</p>
-          <p className="text-small text-nf-gris-texto">{roleLabel}</p>
-        </div>
-        <BuenosAiresDate />
-      </div>
-      {children}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <QuickLink path="/pacientes" icon={<UsersRound size={20} />}>
-          Pacientes
-        </QuickLink>
-        <QuickLink path="/calendario" icon={<CalendarDays size={20} />}>
-          Calendario
-        </QuickLink>
-      </div>
-    </div>
-  );
-}
-
-function QuickLink({
-  path,
-  icon,
-  children,
-}: {
-  path: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      to={path}
-      className="flex min-h-touch items-center gap-3 rounded-card border border-nf-linea bg-nf-blanco p-4 font-bold text-nf-verde-oscuro"
-    >
-      <span aria-hidden="true">{icon}</span>
-      {children}
-    </Link>
   );
 }

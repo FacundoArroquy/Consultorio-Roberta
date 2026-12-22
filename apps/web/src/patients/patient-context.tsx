@@ -1,4 +1,4 @@
-import { formatDate, Card, EmptyState } from "@nutrifree/ui";
+import { Card, EmptyState } from "@nutrifree/ui";
 import {
   QueryClient,
   QueryClientProvider,
@@ -6,8 +6,9 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ExportHistoryButton } from "../audit/export-history";
-import { Link, NavLink, Outlet, useParams } from "react-router";
+import { Link, Outlet, useParams } from "react-router";
 import type { AuthClient } from "../auth/client";
+import { rememberPatient } from "../views/selected-patient";
 
 const statuses: Record<string, string> = {
   activo: "Activo",
@@ -74,6 +75,9 @@ function PatientFrame({
   patientId: string | undefined;
   administrative: boolean;
 }) {
+  useEffect(() => {
+    if (patientId) rememberPatient(organizationId, patientId);
+  }, [organizationId, patientId]);
   const patient = useQuery({
     queryKey: ["patient-context", organizationId, patientId],
     retry: false,
@@ -120,134 +124,23 @@ function PatientFrame({
       </Card>
     );
 
-  const { first_name, last_name, age_years, status, last_consultation_on } =
-    patient.data;
+  const { first_name, last_name, age_years, status } = patient.data;
   return (
     <>
-      <section
-        aria-label="Paciente actual"
-        className="sticky top-0 z-10 mb-4 space-y-2 border-b border-nf-linea bg-nf-blanco p-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-h2 font-bold wrap-anywhere">
-              {first_name} {last_name}
-            </h2>
-            <p className="flex flex-wrap items-center gap-2">
-              <span>
-                {age_years == null
-                  ? "—"
-                  : `${age_years} ${age_years === 1 ? "año" : "años"}`}
-              </span>
-              <span className="rounded-control bg-nf-sistema px-2 py-1">
-                {status ? (statuses[status] ?? "—") : "—"}
-              </span>
-            </p>
-            {!administrative && (
-              <p className="text-small text-nf-gris-texto">
-                Última consulta: {formatDate(last_consultation_on)}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-wrap items-start gap-2">
-            {!administrative && patientId && (
-              <ExportHistoryButton client={client} patientId={patientId} />
-            )}
-            <Link
-              to="/pacientes"
-              className="nf-button nf-button-secondary no-underline"
-            >
-              Cambiar paciente
-            </Link>
-          </div>
-        </div>
-        {!administrative && (
-          <nav aria-label="Secciones del paciente">
-            <NavLink
-              to={`/pacientes/${patientId}/ficha`}
-              end
-              className="inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Ficha
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/ficha/tratamientos`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Medicación y suplementos
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/ficha/anamnesis`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Anamnesis
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/ficha/criterio`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Criterio profesional
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/consultas`}
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Consultas
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/evolucion`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Evolución
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/antropometria`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Antropometría
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/estudios`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Estudios
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/documentos`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Documentos
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/planes`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Planes
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/intercambios`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Intercambios
-            </NavLink>
-            <NavLink
-              to={`/pacientes/${patientId}/carnet`}
-              end
-              className="ml-4 inline-flex min-h-touch items-center font-bold aria-[current=page]:border-b-3"
-            >
-              Carnet
-            </NavLink>
-          </nav>
-        )}
+      <section aria-label="Paciente actual" className="patient-bar">
+        <p>
+          <strong>
+            {first_name} {last_name}
+          </strong>
+          {age_years == null ? "" : ` · ${age_years} años`}
+          {status ? ` · ${statuses[status] ?? ""}` : ""}
+        </p>
+        <p>
+          {!administrative && patientId && (
+            <ExportHistoryButton client={client} patientId={patientId} />
+          )}{" "}
+          <Link to="/pacientes">Cambiar paciente</Link>
+        </p>
       </section>
       <Outlet />
     </>

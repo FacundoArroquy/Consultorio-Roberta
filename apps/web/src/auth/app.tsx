@@ -11,19 +11,27 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
 } from "react-router";
-import { Home, PrivateLayout } from "../layout/private-layout";
+import { PrivateLayout } from "../layout/private-layout";
 import { availableSections } from "../layout/sections";
 import { DietaryAssessment } from "../patients/dietary-assessment";
 import { Consultations } from "../patients/consultations";
 import { ProfessionalCriteria } from "../patients/professional-criteria";
-import { ClinicalHistory } from "../patients/clinical-history";
 import { EditPatient } from "../patients/edit-patient";
 import { PatientContext } from "../patients/patient-context";
 import { PatientList } from "../patients/patient-list";
 import { NewPatient } from "../patients/new-patient";
 import { Treatments } from "../patients/treatments";
 import { PatientSummary } from "../patients/patient-summary";
+import { Antropometria } from "../views/antropometria";
+import { Carnet } from "../views/carnet";
+import { Estudios } from "../views/estudios";
+import { Evolucion } from "../views/evolucion";
+import { Ficha } from "../views/ficha";
+import { Inicio } from "../views/inicio";
+import { Intercambios } from "../views/intercambios";
+import type { PatientProps } from "../views/record";
 import { updatePasswordPath } from "./client";
 import type { AuthClient } from "./client";
 import {
@@ -34,30 +42,6 @@ import {
   VerifyTotp,
 } from "./login";
 import { useAccess } from "./use-access";
-
-const Evolution = lazy(() =>
-  import("../patients/evolution").then((module) => ({
-    default: module.Evolution,
-  })),
-);
-
-const Carnet = lazy(() =>
-  import("../patients/carnet").then((module) => ({
-    default: module.Carnet,
-  })),
-);
-
-const Anthropometry = lazy(() =>
-  import("../anthropometry/anthropometry").then((module) => ({
-    default: module.Anthropometry,
-  })),
-);
-
-const Laboratory = lazy(() =>
-  import("../laboratory/laboratory").then((module) => ({
-    default: module.Laboratory,
-  })),
-);
 
 const Documents = lazy(() =>
   import("../documents/documents").then((module) => ({
@@ -73,10 +57,6 @@ const Calendar = lazy(() =>
   import("../calendar/calendar").then((module) => ({
     default: module.Calendar,
   })),
-);
-
-const Dashboard = lazy(() =>
-  import("../home/dashboard").then((module) => ({ default: module.Dashboard })),
 );
 
 const Templates = lazy(() =>
@@ -100,12 +80,6 @@ const Library = lazy(() =>
 const Settings = lazy(() =>
   import("../settings/settings").then((module) => ({
     default: module.Settings,
-  })),
-);
-
-const Exchanges = lazy(() =>
-  import("../plans/exchanges").then((module) => ({
-    default: module.Exchanges,
   })),
 );
 
@@ -144,6 +118,26 @@ function PatientQueries({ children }: { children: ReactNode }) {
   useEffect(() => () => queryClient.clear(), [queryClient]);
   return (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+}
+
+function PatientView({
+  view: View,
+  client,
+  organizationId,
+}: {
+  view: (props: PatientProps) => ReactNode;
+  client: AuthClient;
+  organizationId: string;
+}) {
+  const { patientId = "" } = useParams();
+  return (
+    <View
+      key={`${organizationId}:${patientId}`}
+      client={client}
+      organizationId={organizationId}
+      patientId={patientId}
+    />
   );
 }
 
@@ -341,18 +335,12 @@ function SessionRoutes({ client }: { client: AuthClient }) {
           <Route
             path="/inicio"
             element={
-              <Home
-                organization={organization.name}
-                roleLabel={roles[organization.role]}
-              >
-                <Suspense fallback={<p role="status">Cargando resumen…</p>}>
-                  <Dashboard
-                    client={client}
-                    organizationId={organization.id}
-                    role={organization.role}
-                  />
-                </Suspense>
-              </Home>
+              <Inicio
+                key={organization.id}
+                client={client}
+                organizationId={organization.id}
+                administrative={organization.role === "administrativo"}
+              />
             }
           />
           <Route path="/salir" element={<SignOut onSignOut={leave} />} />
@@ -407,19 +395,19 @@ function SessionRoutes({ client }: { client: AuthClient }) {
             <Route
               path="ficha"
               element={
-                <>
+                organization.role === "administrativo" ? (
                   <PatientSummary
                     client={client}
                     organizationId={organization.id}
                     inContext
                   />
-                  {organization.role !== "administrativo" && (
-                    <ClinicalHistory
-                      client={client}
-                      organizationId={organization.id}
-                    />
-                  )}
-                </>
+                ) : (
+                  <PatientView
+                    view={Ficha}
+                    client={client}
+                    organizationId={organization.id}
+                  />
+                )
               }
             />
             {organization.role !== "administrativo" && (
@@ -465,12 +453,11 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Route
                 path="evolucion"
                 element={
-                  <Suspense fallback={<p role="status">Cargando evolución…</p>}>
-                    <Evolution
-                      client={client}
-                      organizationId={organization.id}
-                    />
-                  </Suspense>
+                  <PatientView
+                    view={Evolucion}
+                    client={client}
+                    organizationId={organization.id}
+                  />
                 }
               />
             )}
@@ -478,14 +465,11 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Route
                 path="antropometria"
                 element={
-                  <Suspense
-                    fallback={<p role="status">Cargando antropometría…</p>}
-                  >
-                    <Anthropometry
-                      client={client}
-                      organizationId={organization.id}
-                    />
-                  </Suspense>
+                  <PatientView
+                    view={Antropometria}
+                    client={client}
+                    organizationId={organization.id}
+                  />
                 }
               />
             )}
@@ -493,12 +477,11 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Route
                 path="estudios"
                 element={
-                  <Suspense fallback={<p role="status">Cargando estudios…</p>}>
-                    <Laboratory
-                      client={client}
-                      organizationId={organization.id}
-                    />
-                  </Suspense>
+                  <PatientView
+                    view={Estudios}
+                    client={client}
+                    organizationId={organization.id}
+                  />
                 }
               />
             )}
@@ -521,14 +504,11 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Route
                 path="intercambios"
                 element={
-                  <Suspense
-                    fallback={<p role="status">Cargando intercambios…</p>}
-                  >
-                    <Exchanges
-                      client={client}
-                      organizationId={organization.id}
-                    />
-                  </Suspense>
+                  <PatientView
+                    view={Intercambios}
+                    client={client}
+                    organizationId={organization.id}
+                  />
                 }
               />
             )}
@@ -546,9 +526,11 @@ function SessionRoutes({ client }: { client: AuthClient }) {
               <Route
                 path="carnet"
                 element={
-                  <Suspense fallback={<p role="status">Cargando carnet…</p>}>
-                    <Carnet client={client} organizationId={organization.id} />
-                  </Suspense>
+                  <PatientView
+                    view={Carnet}
+                    client={client}
+                    organizationId={organization.id}
+                  />
                 }
               />
             )}

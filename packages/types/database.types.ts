@@ -1116,6 +1116,10 @@ export type Database = {
       }
       clinical_histories: {
         Row: {
+          evolucion: Json
+          ficha: Json
+          intercambios: Json
+          laboratorio: Json
           archived_at: string | null
           consultation_reason: string | null
           created_at: string
@@ -1137,6 +1141,10 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          evolucion?: Json
+          ficha?: Json
+          intercambios?: Json
+          laboratorio?: Json
           archived_at?: string | null
           consultation_reason?: string | null
           created_at?: string
@@ -1158,6 +1166,10 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          evolucion?: Json
+          ficha?: Json
+          intercambios?: Json
+          laboratorio?: Json
           archived_at?: string | null
           consultation_reason?: string | null
           created_at?: string
